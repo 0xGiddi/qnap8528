@@ -85,6 +85,7 @@ module_param_named(preserve_leds, qnap8528_preserve_leds, bool, 0);
 MODULE_PARM_DESC(preserve_leds, "Preserve LED states on module unload (default on)");
 
 static DEFINE_MUTEX(qnap8528_ec_lock);
+static DEFINE_MUTEX(qnap8528_seq_lock);
 
 static struct resource qnap8528_resources[] = {
 	DEFINE_RES_IO_NAMED(QNAP8528_EC_CMD_PORT, 1, DRVNAME),
@@ -353,19 +354,18 @@ static umode_t qnap8528_ec_attr_check_visible(struct kobject *kobj, struct attri
 
 static ssize_t qnap8528_fw_version_attr_show(struct device *dev, struct device_attribute *attr, char *buf)
 {
+	char ver[QNAP8528_EC_FW_VER_LEN + 1] = {0};
 	u8 value;
-	int i;
-	ssize_t ret;
-	int read = 0;
+	int i, ret;
 
-	for (i = 0; i <  QNAP8528_EC_FW_VER_LEN; i++) {
+	for (i = 0; i < QNAP8528_EC_FW_VER_LEN; i++) {
 		ret = qnap8528_ec_read(QNAP8528_EC_FW_VER_REG + i, &value);
 		if (ret)
 			return ret;
-		read += scnprintf(buf + i, PAGE_SIZE - i, "%c", value);
+		ver[i] = value;
 	}
 
-	return read;
+	return sysfs_emit(buf, "%s\n", ver);
 }
 
 static ssize_t qnap8528_cpld_version_attr_show(struct device *dev, struct device_attribute *attr, char *buf)
@@ -376,7 +376,7 @@ static ssize_t qnap8528_cpld_version_attr_show(struct device *dev, struct device
 	ret = qnap8528_ec_read(QNAP8528_CPLD_VER_REG, &value);
 	if (ret)
 		return ret;
-	return scnprintf(buf, PAGE_SIZE, "0x%x", value);
+	return sysfs_emit(buf, "0x%x\n", value);
 }
 
 static ssize_t qnap8528_power_recovery_attr_show(struct device *dev, struct device_attribute *attr, char *buf)
@@ -387,7 +387,7 @@ static ssize_t qnap8528_power_recovery_attr_show(struct device *dev, struct devi
 	ret = qnap8528_ec_read(QNAP8528_PWR_RECOVERY_REG, &val);
 	if (ret)
 		return ret;
-	return scnprintf(buf, PAGE_SIZE, "%d", val);
+	return sysfs_emit(buf, "%d\n", val);
 }
 
 static ssize_t qnap8528_power_recovery_attr_store(struct device *dev, struct device_attribute *attr, const char *buf, size_t count)
@@ -412,20 +412,21 @@ static ssize_t qnap8528_power_recovery_attr_store(struct device *dev, struct dev
 
 static ssize_t qnap8528_eup_mode_attr_show(struct device *dev, struct device_attribute *attr, char *buf)
 {
-	u8 ret, val;
+	int ret;
+	u8 val;
 
 	ret = qnap8528_ec_read(QNAP8528_EUP_SUPPORT_REG, &val);
 	if (ret)
 		return ret;
 
 	if (!(val & 0x08))
-		return -ENOTSUPP;
+		return -EOPNOTSUPP;
 
 	ret = qnap8528_ec_read(QNAP8528_EUP_MODE_REG, &val);
 	if (ret)
 		return ret;
 
-	return scnprintf(buf, PAGE_SIZE, "%d", (val & 0x08) ? 1 : 0);
+	return sysfs_emit(buf, "%d\n", (val & 0x08) ? 1 : 0);
 }
 
 static ssize_t qnap8528_eup_mode_attr_store(struct device *dev, struct device_attribute *attr, const char *buf, size_t count)
@@ -438,7 +439,7 @@ static ssize_t qnap8528_eup_mode_attr_store(struct device *dev, struct device_at
 		return ret;
 
 	if (!(val & 0x08))
-		return -ENOTSUPP;
+		return -EOPNOTSUPP;
 
 	ret = kstrtou8(buf, 10, &val);
 	if (ret)
@@ -461,6 +462,7 @@ static ssize_t qnap8528_eup_mode_attr_store(struct device *dev, struct device_at
 
 static ssize_t qnap8528_vpd_attr_show(struct device *dev, struct qnap8528_device_attribute *attr, char *buf)
 {
+	int ret;
 	u16 i, reg_a, reg_b, reg_c, offs;
 	char raw[QNAP8528_VPD_ENTRY_MAX + 1] = {0};
 	u32 entry = attr->vpd_entry;
@@ -471,7 +473,7 @@ static ssize_t qnap8528_vpd_attr_show(struct device *dev, struct qnap8528_device
 
 	if (data && (((entry >> 0x1a) & 3) != 0))
 		if (!data->config->features.vpd_bp_table)
-			return -ENOTSUPP;
+			return -EOPNOTSUPP;
 
 	if (data && (entry == 0xdeadbeef)) {
 		if (data->config->features.enc_serial_mb)
@@ -504,14 +506,21 @@ static ssize_t qnap8528_vpd_attr_show(struct device *dev, struct qnap8528_device
 		return -EINVAL;
 	}
 
+	mutex_lock(&qnap8528_seq_lock);
 	for (i = 0; i < ((entry >> 0x10) & 0xff); i++) {
 		offs = (entry & 0xffff) + i;
-		if (qnap8528_ec_write(reg_a, (offs >> 8) & 0xff) || qnap8528_ec_write(reg_b, offs & 0xff) || qnap8528_ec_read(reg_c, &raw[i]))
+		if (qnap8528_ec_write(reg_a, (offs >> 8) & 0xff) || qnap8528_ec_write(reg_b, offs & 0xff) || qnap8528_ec_read(reg_c, &raw[i])) {
+			mutex_unlock(&qnap8528_seq_lock);
 			return -EBUSY;
-		udelay(5000);
+		}
+		usleep_range(5000, 6000);
 	}
+	mutex_unlock(&qnap8528_seq_lock);
 
-	return qnap8528_vpd_parse((entry >> 0x18) & 3, (entry >> 0x10) & 0xff, raw, buf);
+	ret = qnap8528_vpd_parse((entry >> 0x18) & 3, (entry >> 0x10) & 0xff, raw, buf);
+	if (ret < 0 || !dev)
+		return ret;
+	return ret + scnprintf(buf + ret, PAGE_SIZE - ret, "\n");
 }
 
 static ssize_t qnap8528_vpd_parse(int type, int size, char *raw, char *buf)
@@ -522,7 +531,7 @@ static ssize_t qnap8528_vpd_parse(int type, int size, char *raw, char *buf)
 
 	switch (type) {
 	case 0: /* String */
-		ret = strscpy(buf, raw, size);
+		ret = strscpy(buf, raw, size + 1);
 		if (ret < 0)
 			ret = size - 1;
 		break;
@@ -726,33 +735,37 @@ static int qnap8528_led_panel_brightness_set(struct led_classdev *cdev, enum led
 	/* Always preserve the panel brightness, no matter the param */
 	if ((cdev->flags & LED_UNREGISTERING))
 		return 0;
+	
+	mutex_lock(&qnap8528_seq_lock);
 
 	ret = qnap8528_ec_write(0x243, brightness);
 	if (ret)
-		return ret;
+		goto brightness_out;
 
 	ret = qnap8528_ec_read(0x245, &tmp);
 	if (ret)
-		return ret;
+		goto brightness_out;
+
 	tmp |= 0x10;
 
 	ret = qnap8528_ec_write(0x245, tmp);
 	if (ret)
-		return ret;
+		goto brightness_out;
 
 	ret = qnap8528_ec_write(0x246, brightness);
 	if (ret)
-		return ret;
+		goto brightness_out;
 
 	ret = qnap8528_ec_read(0x245, &tmp);
 	if (ret)
-		return ret;
-	tmp |= 0xef;
+		goto brightness_out;
+	
+	tmp &= ~0x10;
 
 	ret = qnap8528_ec_write(0x245, tmp);
-	if (ret)
-		return ret;
 
+brightness_out:
+	mutex_unlock(&qnap8528_seq_lock);
 	return ret;
 }
 
@@ -1176,7 +1189,7 @@ static int qnap8528_hwmon_read(struct device *dev, enum hwmon_sensor_types type,
 	default:
 		;
 	}
-	return -ENOTSUPP;
+	return -EOPNOTSUPP;
 }
 
 /*
@@ -1190,18 +1203,18 @@ static int qnap8528_hwmon_write(struct device *dev, enum hwmon_sensor_types type
 	int ret;
 
 	if (type != hwmon_pwm)
-		return -ENOTSUPP;
+		return -EOPNOTSUPP;
 
 	mutex_lock(&qnap8528_fan_pwm_lock);
 	switch (attr) {
 	case hwmon_pwm_input:
-		ret = qnap8528_fan_pwm_set(channel, (val > 255) ? 255 : val);
+		ret = qnap8528_fan_pwm_set(channel, clamp_val(val, 0, 255));
 		break;
 	case hwmon_pwm_enable:
 		ret = qnap8528_fan_pwm_enable_set(channel, val);
 		break;
 	default:
-		ret = -ENOTSUPP;
+		ret = -EOPNOTSUPP;
 	}
 	mutex_unlock(&qnap8528_fan_pwm_lock);
 	return ret;
@@ -1318,7 +1331,7 @@ static int qnap8528_probe(struct platform_device *pdev)
 
 	data->config = qnap8528_find_config();
 	if (!data->config)
-		return -ENOTSUPP;
+		return -ENODEV;
 
 	ret = qnap8528_register_inputs(&pdev->dev);
 	if (ret)
