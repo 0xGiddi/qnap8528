@@ -453,6 +453,32 @@ static struct qnap8528_config qnap8528_configs[] = {
 		}
 	},
 	{
+		"TS-1253DU-RP", "Q05L0", "Q05M0",
+		.features = {
+			.pwr_recovery   = 1,
+			.led_status     = 1,
+			.led_jbod       = 1,
+			.led_ident      = 1,
+			.vpd_bp_table	= 1,
+		},
+		.fans = (u8[]){ 1, 2, 0},
+		.slots = (struct qnap8528_slot_config[]){
+			{ .name = "hdd1", .ec_index = 1, .has_present = 1, .has_active = 1, .has_error = 1, .has_locate = 1},
+			{ .name = "hdd2", .ec_index = 2, .has_present = 1, .has_active = 1, .has_error = 1, .has_locate = 1},
+			{ .name = "hdd3", .ec_index = 3, .has_error = 1, .has_locate = 1},
+			{ .name = "hdd4", .ec_index = 4, .has_error = 1, .has_locate = 1},
+			{ .name = "hdd5", .ec_index = 5, .has_error = 1, .has_locate = 1},
+			{ .name = "hdd6", .ec_index = 6, .has_error = 1, .has_locate = 1},
+			{ .name = "hdd7", .ec_index = 7, .has_error = 1, .has_locate = 1},
+			{ .name = "hdd8", .ec_index = 8, .has_error = 1, .has_locate = 1},
+			{ .name = "hdd9", .ec_index = 9, .has_error = 1, .has_locate = 1},
+			{ .name = "hdd10", .ec_index = 10, .has_error = 1, .has_locate = 1},
+			{ .name = "hdd11", .ec_index = 11, .has_error = 1, .has_locate = 1},
+			{ .name = "hdd12", .ec_index = 12, .has_error = 1, .has_locate = 1},
+			{ NULL }
+		}
+	},
+	{
 		"TS-1273AU", "Q0520", "Q05G0",
 		.features = {
 			.pwr_recovery   = 1,

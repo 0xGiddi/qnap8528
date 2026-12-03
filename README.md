@@ -318,6 +318,7 @@ the driver may still work fine detecting it as the base model without the extra 
 |TVS-472X|Q0420|Q0180|6/6 |
 |TS-1886XU|Q0470|Q04L0|18/18 |
 |TS-1673AU-RP|Q0520|Q0580|16/16 |
+|TS-1253DU-RP|Q05L0|Q05M0|12/12 | ✅ Tested
 |TS-1273AU|Q0520|Q05G0|12/12 |
 |TS-873AU|Q0520|Q05G1|8/8 |
 |TS-1273AU-RP|Q0520|Q0670|12/12 |
