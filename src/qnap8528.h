@@ -22,6 +22,7 @@
 #define QNAP8528_PWR_RECOVERY_REG	0x16
 #define QNAP8528_EUP_SUPPORT_REG	0x101
 #define QNAP8528_EUP_MODE_REG		0x121
+#define QNAP8528_PSU_STATUS_REG		0x45
 
 /**
  * EC VPD entries
@@ -132,6 +133,7 @@ struct qnap8528_device_attribute {
  * @led_ident           Has enclosure ident LED
  * @enc_serial_mb       Flag for location of enclosure serial in VPD tables
 						0 - backplane table, 1 - mainboard table
+ * @psu_status          Has redundant PSUs whose status the EC reports
  */
 struct qnap8528_features {
 	u32 pwr_recovery:1;
@@ -144,6 +146,7 @@ struct qnap8528_features {
 	u32 led_ident:1;
 	u32 enc_serial_mb:1;
 	u32 vpd_bp_table:2;
+	u32 psu_status:1;
 };
 
 /*
@@ -232,6 +235,9 @@ static ssize_t qnap8528_power_recovery_attr_show(struct device *dev, struct devi
 static ssize_t qnap8528_power_recovery_attr_store(struct device *dev, struct device_attribute *attr, const char *buf, size_t count);
 static ssize_t qnap8528_eup_mode_attr_show(struct device *dev, struct device_attribute *attr, char *buf);
 static ssize_t qnap8528_eup_mode_attr_store(struct device *dev, struct device_attribute *attr, const char *buf, size_t count);
+static ssize_t qnap8528_psu_status_show(int psu, char *buf);
+static ssize_t qnap8528_psu1_status_attr_show(struct device *dev, struct device_attribute *attr, char *buf);
+static ssize_t qnap8528_psu2_status_attr_show(struct device *dev, struct device_attribute *attr, char *buf);
 static ssize_t qnap8528_vpd_attr_show(struct device *dev, struct qnap8528_device_attribute *attr, char *buf);
 static ssize_t qnap8528_vpd_parse(int type, int size, char *raw, char *buf);
 
@@ -460,6 +466,7 @@ static struct qnap8528_config qnap8528_configs[] = {
 			.led_jbod       = 1,
 			.led_ident      = 1,
 			.vpd_bp_table	= 1,
+			.psu_status     = 1,
 		},
 		.fans = (u8[]){ 1, 2, 0},
 		.slots = (struct qnap8528_slot_config[]){

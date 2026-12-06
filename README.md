@@ -16,6 +16,7 @@
   - [Vital Product Data (VPD) Entries](#vital-product-data-vpd-entries)
   - [EC Firmware version and CPLD version](#ec-firmware-version-and-cpld-version)
   - [Energy-using Products (EuP) and Power Recovery modes](#energy-using-products-eup-and-power-recovery-modes)
+  - [Redundant PSU Status](#redundant-psu-status)
   - [Buttons and switches](#buttons-and-switches)
   - [Fan Reporting/Control and Temperature Sensors](#fan-reportingcontrol-and-temperature-sensors)
   - [System LEDs Control](#system-leds-control)
@@ -34,6 +35,7 @@ The qnap8528 project is a kernel module for exposing the ITE8528 embedded contro
 ✅ Reading EC firmware version and CPLD version\
 ✅ Changing AC power recovery mode\
 ✅ Changing EuP mode\
+✅ Redundant PSU status (see note)\
 ✅ Fan reporting and control via hwmon (see note)\
 ✅ Temperature reporting via hwmon (see note)\
 ✅ Copy/Reset/Chassis button inputs\
@@ -193,6 +195,18 @@ Valid Values for power recovery options:
 |0| Keep device powered down
 |1| Power device back up
 |2| Enter last power state
+
+### Redundant PSU Status
+*Not avaiable on all devices - configuration dependant*
+On models with redundant power supplies whose status is reported by the EC, two read-only attributes are located under `/sys/devices/platform/qnap8528/ec`:
+
+- `psu1_status` - Status of PSU 1
+- `psu2_status` - Status of PSU 2
+
+|Value| Status
+|-|-|
+|0| PSU not OK (no AC input, failed or removed)
+|1| PSU OK
 
 ### Buttons and switches
 Buttons and switches are represented as an input device. They report as `EV_KEY` events and can be read with standard software and libraries (such as `evtest`). The input device is always registered, physical buttons are dependant on QNAP device model.

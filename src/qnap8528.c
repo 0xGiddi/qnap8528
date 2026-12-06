@@ -99,12 +99,16 @@ static DEVICE_ATTR(fw_version, 0444, qnap8528_fw_version_attr_show, NULL);
 static DEVICE_ATTR(cpld_version, 0444, qnap8528_cpld_version_attr_show, NULL);
 static DEVICE_ATTR(power_recovery, 0644, qnap8528_power_recovery_attr_show, qnap8528_power_recovery_attr_store);
 static DEVICE_ATTR(eup_mode, 0644, qnap8528_eup_mode_attr_show, qnap8528_eup_mode_attr_store);
+static DEVICE_ATTR(psu1_status, 0444, qnap8528_psu1_status_attr_show, NULL);
+static DEVICE_ATTR(psu2_status, 0444, qnap8528_psu2_status_attr_show, NULL);
 
 static struct attribute *qnap8528_ec_attrs[] = {
 	&dev_attr_fw_version.attr,
 	&dev_attr_cpld_version.attr,
 	&dev_attr_power_recovery.attr,
 	&dev_attr_eup_mode.attr,
+	&dev_attr_psu1_status.attr,
+	&dev_attr_psu2_status.attr,
 	NULL
 };
 
@@ -350,6 +354,12 @@ static umode_t qnap8528_ec_attr_check_visible(struct kobject *kobj, struct attri
 	if ((!data->config->features.pwr_recovery) && (strcmp(attr->name, "power_recovery") == 0))
 		return 0;
 
+	if ((!data->config->features.psu_status) && (strcmp(attr->name, "psu1_status") == 0))
+		return 0;
+
+	if ((!data->config->features.psu_status) && (strcmp(attr->name, "psu2_status") == 0))
+		return 0;
+
 	return attr->mode;
 }
 
@@ -390,6 +400,27 @@ static ssize_t qnap8528_power_recovery_attr_show(struct device *dev, struct devi
 	if (ret)
 		return ret;
 	return scnprintf(buf, PAGE_SIZE, "%d", val);
+}
+
+static ssize_t qnap8528_psu_status_show(int psu, char *buf)
+{
+	ssize_t ret;
+	u8 val;
+
+	ret = qnap8528_ec_read(QNAP8528_PSU_STATUS_REG, &val);
+	if (ret)
+		return ret;
+	return scnprintf(buf, PAGE_SIZE, "%d", (val >> psu) & 1);
+}
+
+static ssize_t qnap8528_psu1_status_attr_show(struct device *dev, struct device_attribute *attr, char *buf)
+{
+	return qnap8528_psu_status_show(1, buf);
+}
+
+static ssize_t qnap8528_psu2_status_attr_show(struct device *dev, struct device_attribute *attr, char *buf)
+{
+	return qnap8528_psu_status_show(2, buf);
 }
 
 static ssize_t qnap8528_power_recovery_attr_store(struct device *dev, struct device_attribute *attr, const char *buf, size_t count)
