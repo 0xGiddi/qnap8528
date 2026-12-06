@@ -58,6 +58,8 @@
  *  v1.28: Fixed hwmon channel config arrays missing zero terminator (by mafredri)
  *         Changed pwm channels to expose one per fan bank based on EC fan index (by mafredri)
  *         Added pwmX_enable to switch between host and EC fan control (by mafredri)
+ *  v1.29: Added Qu805 / TS-865C (by LiboGuo)
+ *         Added TS-1253DU-RP (by katajakasa)
  */
 
 #include <linux/delay.h>
@@ -1377,7 +1379,7 @@ qnap8528_init_ret:
 
 MODULE_AUTHOR("0xGiddi <qnap8528@giddi.net>");
 MODULE_DESCRIPTION("QNAP IT8528 EC driver");
-MODULE_VERSION("1.28");
+MODULE_VERSION("1.29");
 MODULE_LICENSE("GPL");
 
 module_init(qnap8528_init);

@@ -318,13 +318,13 @@ the driver may still work fine detecting it as the base model without the extra 
 |TVS-472X|Q0420|Q0180|6/6 |
 |TS-1886XU|Q0470|Q04L0|18/18 |
 |TS-1673AU-RP|Q0520|Q0580|16/16 |
-|TS-1253DU-RP|Q05L0|Q05M0|12/12 | ✅ Tested
 |TS-1273AU|Q0520|Q05G0|12/12 |
 |TS-873AU|Q0520|Q05G1|8/8 |
 |TS-1273AU-RP|Q0520|Q0670|12/12 |
 |TS-873AU-RP|Q0520|Q0671|8/8 |
 |TDS-2489FU|Q0530|Q0590|24/26 | ⚠️ See *1
 |TDS-2489FU R2|Q0531|Q0590|24/26 | ⚠️ See *1
+|TS-1253DU-RP|Q05L0|Q05M0|12/12 | ⚠️ See *2, ✅ Tested; thank you @katajakasa
 |TS-886|Q05S0|Q0650|10/10 |
 |TS-686|Q05S0|Q0660|8/8 |
 |TS-886|Q05S1|Q0650|10/10 |
@@ -454,6 +454,7 @@ TS-1264U|Q08R0|Q08X0|12/12 | ⚠️ See *2
 |BA-400|Q0BB1|Q0BL0|6/6 |
 |BA-600|B6493|Q0BK0|8/8 |
 |Qu605|SA1450|SB1360|4/8| ⚠️ See 2
+|Qu805 (TS-865C)|SA1450|SB1370|4/10| ⚠️ See *2, Requires `skip_hw_check`, ✅ Tested; thank you @LiboGuo
 |TS-551|SAJ30|SBK20|2/5| ⚠️ See *2, ✅ Tested; thank you @sunmy78-cloud
 
 *1 Some or all disks LEDs are managed by other hardware (not the EC), if the model is missing 2 disks (e.g `8/10`), it's most likely the internal M.2/NVME ports that do not have an LED associated with them.\
