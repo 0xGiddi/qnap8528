@@ -87,6 +87,7 @@
 #include <linux/hwmon.h>
 #include <linux/input.h>
 #include <linux/io.h>
+#include <linux/iopoll.h>
 #include <linux/ioport.h>
 #include <linux/leds.h>
 #include <linux/module.h>
@@ -274,39 +275,36 @@ static int qnap8528_ec_hw_check(void)
 
 static int qnap8528_ec_wait_ibf_clear(void)
 {
-	int retries = 0;
+	u8 status;
 
-	do {
-		if (!(inb(QNAP8528_EC_CMD_PORT) & BIT(1)))
-			return 0;
-		usleep_range(QNAP8528_EC_UDELAY, QNAP8528_EC_UDELAY + QNAP8528_EC_UDELAY / 10);
-	} while (retries++ < QNAP8528_EC_MAX_RETRY);
-	return -EBUSY;
+	return read_poll_timeout(inb, status, !(status & BIT(1)), QNAP8528_EC_POLL_US,
+				 QNAP8528_EC_TIMEOUT_US, false, QNAP8528_EC_CMD_PORT) ? -EBUSY : 0;
+}
+
+/* Read the status, draining one stale data byte if OBF is set. */
+static u8 qnap8528_ec_status_drain(void)
+{
+	u8 status = inb(QNAP8528_EC_CMD_PORT);
+
+	if (status & BIT(0))
+		inb(QNAP8528_EC_DAT_PORT);
+	return status;
 }
 
 static int qnap8528_ec_clear_obf(void)
 {
-	int retries = 0;
+	u8 status;
 
-	do {
-		if (!(inb(QNAP8528_EC_CMD_PORT) & BIT(0)))
-			return 0;
-		inb(QNAP8528_EC_DAT_PORT);
-		usleep_range(QNAP8528_EC_UDELAY, QNAP8528_EC_UDELAY + QNAP8528_EC_UDELAY / 10);
-	} while (retries++ < QNAP8528_EC_MAX_RETRY);
-	return -EBUSY;
+	return read_poll_timeout(qnap8528_ec_status_drain, status, !(status & BIT(0)),
+				 QNAP8528_EC_POLL_US, QNAP8528_EC_TIMEOUT_US, false) ? -EBUSY : 0;
 }
 
 static int qnap8528_ec_wait_obf_set(void)
 {
-	int retries = 0;
+	u8 status;
 
-	do {
-		if (inb(QNAP8528_EC_CMD_PORT) & BIT(0))
-			return 0;
-		usleep_range(QNAP8528_EC_UDELAY, QNAP8528_EC_UDELAY + QNAP8528_EC_UDELAY / 10);
-	} while (retries++ < QNAP8528_EC_MAX_RETRY);
-	return -EBUSY;
+	return read_poll_timeout(inb, status, status & BIT(0), QNAP8528_EC_POLL_US,
+				 QNAP8528_EC_TIMEOUT_US, false, QNAP8528_EC_CMD_PORT) ? -EBUSY : 0;
 }
 
 static int qnap8528_ec_send_command(u16 command)
