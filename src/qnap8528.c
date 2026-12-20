@@ -1051,8 +1051,8 @@ static int qnap8528_register_inputs(struct device *dev)
 	struct qnap8528_dev_data *data = dev_get_drvdata(dev);
 
 	data->input_dev = devm_input_allocate_device(dev);
-	if (IS_ERR(data->input_dev))
-		return PTR_ERR(data->input_dev);
+	if (!data->input_dev)
+		return -ENOMEM;
 
 	data->input_dev->name = DRVNAME;
 	data->input_dev->dev.parent = dev;
