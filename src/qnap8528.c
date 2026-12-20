@@ -1238,7 +1238,11 @@ static int qnap8528_hwmon_write(struct device *dev, enum hwmon_sensor_types type
 	mutex_lock(&qnap8528_fan_pwm_lock);
 	switch (attr) {
 	case hwmon_pwm_input:
-		ret = qnap8528_fan_pwm_set(channel, (val > 255) ? 255 : val);
+		if (val < 0 || val > 255) {
+			ret = -EINVAL;
+			break;
+		}
+		ret = qnap8528_fan_pwm_set(channel, val);
 		break;
 	case hwmon_pwm_enable:
 		ret = qnap8528_fan_pwm_enable_set(channel, val);
