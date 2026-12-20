@@ -967,6 +967,9 @@ static int qnap8528_fan_pwm_get(unsigned int fan)
 	ret = qnap8528_ec_read(reg, &value);
 	if (ret)
 		return ret;
+
+	if (value > 100)
+		value = 100;
 	return (value * 0x100 - value) / 100;
 }
 
