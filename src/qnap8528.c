@@ -917,7 +917,7 @@ static int qnap8528_fan_rpm_get(unsigned int fan)
 	u16 value, reg_a, reg_b;
 	int ret;
 
-	if (fan >= 0 && fan <= 5) {
+	if (fan <= 5) {
 		reg_a = (fan + 0x312) * 2;
 		reg_b = (fan * 2) + 0x625;
 	} else if (fan == 6 || fan == 7) {
@@ -956,7 +956,7 @@ static int qnap8528_fan_pwm_get(unsigned int fan)
 	u8 value;
 	int ret;
 
-	if (fan >= 0 && fan <= 5)
+	if (fan <= 5)
 		reg = 0x22e;
 	else if (fan == 6 || fan == 7)
 		reg = 0x24b;
@@ -986,7 +986,7 @@ static int qnap8528_fan_pwm_set(unsigned int fan, u8 value)
 
 	value = (value * 100) / 0xff;
 
-	if (fan >= 0 && fan <= 5) {
+	if (fan <= 5) {
 		reg_a = 0x220;
 		reg_b = 0x22e;
 	} else if (fan == 6 || fan == 7) {
@@ -1031,7 +1031,10 @@ static int qnap8528_temperature_get(unsigned int sensor)
 		reg = 0x5f7 + sensor;
 
 
-	ret = reg ? qnap8528_ec_read(reg, &value) : -EBUSY;
+	if (!reg)
+	return -EINVAL;
+
+	ret = qnap8528_ec_read(reg, &value);
 	if (ret)
 		return ret;
 
@@ -1145,8 +1148,8 @@ static int qnap8528_fan_pwm_enable_set(int fan, long val)
 
 static umode_t qnap8528_hwmon_is_visible(const void *data, enum hwmon_sensor_types type, u32 attr, int channel)
 {
-	u8 val;
 	int i, bank, fan, lowest;
+	int val;
 	umode_t mode = 0;
 	struct qnap8528_dev_data *dev_data = (struct qnap8528_dev_data *)data;
 
