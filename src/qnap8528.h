@@ -252,7 +252,7 @@ static int qnap8528_led_slot_blink(struct led_classdev *cdev, unsigned long *del
 static int qnap8528_led_panel_brightness_set(struct led_classdev *cdev, enum led_brightness brightness);
 static int qnap8528_register_leds(struct device *dev);
 
-/* static int qnap8528_fan_status_get(unsigned int fan); */
+static int qnap8528_fan_fault_get(unsigned int fan);
 static int qnap8528_fan_rpm_get(unsigned int fan);
 static int qnap8528_fan_pwm_get(unsigned int fan);
 static int qnap8528_fan_pwm_set(unsigned int fan, u8 value);

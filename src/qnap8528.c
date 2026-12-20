@@ -878,41 +878,35 @@ static int qnap8528_register_leds(struct device *dev)
 	return 0;
 }
 
-/* Keeping this just in case we need it later on */
+static int qnap8528_fan_fault_get(unsigned int fan)
+{
+	int ret;
+	unsigned int bit;
+	u16 reg;
+	u8 value;
 
-/**
- *
- *static int qnap8528_fan_status_get(unsigned int fan)
- *{
- *	u16 reg;
- *	u8 value;
- *
- *	if (fan >=0 && fan <= 5)
- *		reg = 0x242;
- *	else if (fan >= 6 && fan <= 7)
- *		reg = 0x244;
- *	else if (fan >= 0x14 && fan <= 0x19)
- *		reg = 0x259;
- *	else if (fan >= 0x1e && fan <= 0x23)
- *		reg = 0x25a;
- *	else
- *		return -EINVAL;
- *
- *	if (qnap8528_ec_read(reg, &value))
- *		return -EBUSY;
- *
- *	if (fan >=0 && fan <= 5)
- *		return ((value >> (fan & 0x1f)) & 1) == 0 ? -ENODEV : 0;
- *	if (fan >= 6 && fan <= 7)
- *		return ((value >> ((fan - 0x06) & 0x1f)) & 1) == 0 ? -ENODEV : 0;
- *	if (fan >= 0x14 && fan <= 0x19)
- *		return ((value >> ((fan - 0x14) & 0x1f)) & 1) == 0 ? -ENODEV : 0;
- *	if (fan >= 0x1e && fan <= 0x23)
- *		return ((value >> ((fan - 0x1e) & 0x1f)) & 1) == 0 ? -ENODEV : 0;
- *
- *	return -EINVAL;
- * }
- */
+	if (fan <= 5) {
+		reg = 0x242;
+		bit = fan;
+	} else if (fan <= 7) {
+		reg = 0x244;
+		bit = fan - 6;
+	} else if (fan >= 0x14 && fan <= 0x19) {
+		reg = 0x259;
+		bit = fan - 0x14;
+	} else if (fan >= 0x1e && fan <= 0x23) {
+		reg = 0x25a;
+		bit = fan - 0x1e;
+	} else {
+		return -EINVAL;
+	}
+
+	ret = qnap8528_ec_read(reg, &value);
+	if (ret)
+		return ret;
+
+	return !(value & BIT(bit));
+}
 
 static int qnap8528_fan_rpm_get(unsigned int fan)
 {
@@ -1156,6 +1150,8 @@ static umode_t qnap8528_hwmon_is_visible(const void *data, enum hwmon_sensor_typ
 		mode = ((val > 0) && (val < 128)) ? 0444 : 0;
 		break;
 	case hwmon_fan:
+		if (attr == hwmon_fan_fault && qnap8528_fan_pwm_bank(channel) < 0)
+			break;
 		channel += 1;
 		if (!dev_data->config->fans)
 			break;
@@ -1206,7 +1202,12 @@ static int qnap8528_hwmon_read(struct device *dev, enum hwmon_sensor_types type,
 		*val = ret * 1000;
 		return 0;
 	case hwmon_fan:
-		ret = qnap8528_fan_rpm_get(channel);
+		if (attr == hwmon_fan_fault)
+			ret = qnap8528_fan_fault_get(channel);
+		else if (attr == hwmon_fan_input)
+			ret = qnap8528_fan_rpm_get(channel);
+		else
+			return -EOPNOTSUPP;
 		if (ret < 0)
 			return ret;
 		*val = ret;
@@ -1265,7 +1266,7 @@ static int qnap8528_register_hwmon(struct device *dev)
 
 	for (i = 0; i < QNAP8528_HWMON_MAX_CHANNELS + 1; i++) {
 		qnap8528_hwmon_temp_config[i] = HWMON_T_INPUT;
-		qnap8528_hwmon_fan_config[i] = HWMON_F_INPUT;
+		qnap8528_hwmon_fan_config[i] = HWMON_F_INPUT | HWMON_F_FAULT;
 		qnap8528_hwmon_pwm_config[i] = HWMON_PWM_INPUT | HWMON_PWM_ENABLE;
 	}
 
