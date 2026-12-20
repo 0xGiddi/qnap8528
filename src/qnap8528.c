@@ -561,6 +561,7 @@ static ssize_t qnap8528_vpd_parse(int type, int size, char *raw, char *buf)
 	int ret = 0;
 	u16 i, offs;
 	time64_t ts, time_bytes = 0;
+	struct tm tm;
 
 	switch (type) {
 	case 0: /* String */
@@ -575,10 +576,13 @@ static ssize_t qnap8528_vpd_parse(int type, int size, char *raw, char *buf)
 			ret += scnprintf(buf + offs, PAGE_SIZE - offs, "%02x", raw[size - i - 1]);
 		}
 		break;
-	case 2: /* Date */
-		memcpy(&time_bytes, raw, size);
+	case 2: /* Date, minutes since 2013-01-01 */
+		memcpy(&time_bytes, raw, min_t(int, size, sizeof(time_bytes)));
 		ts = mktime64(2013, 1, 1, 0, 0, 0) + (time_bytes * 0x3c);
-		ret += scnprintf(buf, PAGE_SIZE, "%ptTs", &ts);
+		time64_to_tm(ts, 0, &tm);
+		ret += scnprintf(buf, PAGE_SIZE, "%04ld-%02d-%02d %02d:%02d:%02d",
+				 tm.tm_year + 1900, tm.tm_mon + 1, tm.tm_mday,
+				 tm.tm_hour, tm.tm_min, tm.tm_sec);
 		break;
 	default:
 		ret = -EINVAL;
