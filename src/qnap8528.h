@@ -2509,8 +2509,23 @@ static struct qnap8528_config qnap8528_configs[] = {
 			{ NULL }
 		}
 	},
-	
-
+	{
+		"TS-251B", "Q0150", "QY570",
+		{
+			.pwr_recovery   = 1,
+			.eup_mode       = 1,
+			.led_brightness = 1,
+			.led_status     = 1,
+			.led_usb        = 1,
+			.vpd_bp_table   = 1,
+		},
+		.fans = (u8[]){ 1, 0},
+		.slots = (struct qnap8528_slot_config[]){
+			{ .name = "hdd1", .ec_index = 2, .has_present = 1, .has_active = 1, .has_error = 1, .has_locate = 1},
+			{ .name = "hdd2", .ec_index = 1, .has_present = 1, .has_active = 1, .has_error = 1, .has_locate = 1},
+			{ NULL }
+		}
+	},
 	{
 		"TS-253B", "QY470", "QY570",
 		{
