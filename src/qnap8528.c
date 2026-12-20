@@ -249,7 +249,7 @@ static int qnap8528_ec_wait_ibf_clear(void)
 	do {
 		if (!(inb(QNAP8528_EC_CMD_PORT) & BIT(1)))
 			return 0;
-		udelay(QNAP8528_EC_UDELAY);
+		usleep_range(QNAP8528_EC_UDELAY, QNAP8528_EC_UDELAY + QNAP8528_EC_UDELAY / 10);	
 	} while (retries++ < QNAP8528_EC_MAX_RETRY);
 	return -EBUSY;
 }
@@ -262,7 +262,7 @@ static int qnap8528_ec_clear_obf(void)
 		if (!(inb(QNAP8528_EC_CMD_PORT) & BIT(0)))
 			return 0;
 		inb(QNAP8528_EC_DAT_PORT);
-		udelay(QNAP8528_EC_UDELAY);
+		usleep_range(QNAP8528_EC_UDELAY, QNAP8528_EC_UDELAY + QNAP8528_EC_UDELAY / 10);	
 	} while (retries++ < QNAP8528_EC_MAX_RETRY);
 	return -EBUSY;
 }
@@ -274,7 +274,7 @@ static int qnap8528_ec_wait_obf_set(void)
 	do {
 		if (inb(QNAP8528_EC_CMD_PORT) & BIT(0))
 			return 0;
-		udelay(QNAP8528_EC_UDELAY);
+		usleep_range(QNAP8528_EC_UDELAY, QNAP8528_EC_UDELAY + QNAP8528_EC_UDELAY / 10);	
 	} while (retries++ < QNAP8528_EC_MAX_RETRY);
 	return -EBUSY;
 }
@@ -323,7 +323,7 @@ static int qnap8528_ec_read(u16 command, u8 *data)
 
 
 ec_read_out:
-	udelay(50);
+	usleep_range(50, 100);
 	mutex_unlock(&qnap8528_ec_lock);
 	return ret;
 }
@@ -343,7 +343,7 @@ static int qnap8528_ec_write(u16 command, u8 data)
 
 	outb(data, QNAP8528_EC_DAT_PORT);
 qnap8528_ec_read_out:
-	udelay(50);
+	usleep_range(50, 100);
 	mutex_unlock(&qnap8528_ec_lock);
 	return ret;
 }
