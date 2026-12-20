@@ -2004,6 +2004,7 @@ static struct qnap8528_config qnap8528_configs[] = {
 			.led_status     = 1,
 			.led_usb        = 1,
 			.vpd_bp_table   = 1,
+			.led_ident      = 1,
 		},
 		.fans = (u8[]){ 1, 0},
 		.slots = (struct qnap8528_slot_config[]){
@@ -2028,6 +2029,7 @@ static struct qnap8528_config qnap8528_configs[] = {
 			.led_status     = 1,
 			.led_usb        = 1,
 			.vpd_bp_table   = 1,
+			.led_ident      = 1,
 		},
 		.fans = (u8[]){ 1, 0},
 		.slots = (struct qnap8528_slot_config[]){
@@ -2647,6 +2649,7 @@ static struct qnap8528_config qnap8528_configs[] = {
 			.led_status     = 1,
 			.led_usb        = 1,
 			.vpd_bp_table   = 1,
+			.led_ident      = 1,
 		},
 		.fans = (u8[]){ 1, 2, 0},
 		.slots = (struct qnap8528_slot_config[]){
@@ -3839,6 +3842,7 @@ static struct qnap8528_config qnap8528_configs[] = {
             .led_jbod       = 1,
             .vpd_bp_table   = 1,
 			.psu_status     = 1,
+			.led_ident      = 1,
         },
         .fans = (u8[]){ 1, 2, 3, 0},
         .slots = (struct qnap8528_slot_config[]){
@@ -4069,6 +4073,7 @@ static struct qnap8528_config qnap8528_configs[] = {
 			.led_status     = 1,
 			.led_usb        = 1,
 			.vpd_bp_table   = 1,
+			.led_ident      = 1,
 		},
 		.fans = (u8[]){ 1, 0},
 		.slots = (struct qnap8528_slot_config[]){
