@@ -86,6 +86,10 @@ static bool qnap8528_preserve_leds = true;
 module_param_named(preserve_leds, qnap8528_preserve_leds, bool, 0);
 MODULE_PARM_DESC(preserve_leds, "Preserve LED states on module unload (default on)");
 
+static unsigned int qnap8528_input_poll_ms = QNAP8528_INPUT_POLL_TIME;
+module_param_named(input_poll_ms, qnap8528_input_poll_ms, uint, 0);
+MODULE_PARM_DESC(input_poll_ms, "Button poll interval in ms, valid values " __stringify(QNAP8528_INPUT_POLL_MIN) "-" __stringify(QNAP8528_INPUT_POLL_MAX) " (default " __stringify(QNAP8528_INPUT_POLL_TIME) ")");
+
 static DEFINE_MUTEX(qnap8528_ec_lock);
 
 static struct resource qnap8528_resources[] = {
@@ -1064,7 +1068,12 @@ static int qnap8528_register_inputs(struct device *dev)
 	if (ret)
 		return ret;
 
-	input_set_poll_interval(data->input_dev, QNAP8528_INPUT_POLL_TIME);
+	if (qnap8528_input_poll_ms < QNAP8528_INPUT_POLL_MIN || qnap8528_input_poll_ms > QNAP8528_INPUT_POLL_MAX) {
+		pr_warn("input_poll_ms=%u is out of range, using %u", qnap8528_input_poll_ms, QNAP8528_INPUT_POLL_TIME);
+		qnap8528_input_poll_ms = QNAP8528_INPUT_POLL_TIME;
+	}
+
+	input_set_poll_interval(data->input_dev, qnap8528_input_poll_ms);
 	ret = input_register_device(data->input_dev);
 	if (ret)
 		return ret;

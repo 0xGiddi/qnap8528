@@ -140,7 +140,7 @@ If module is not loaded, try `systemctl daemon-reload` and `systemctl start qnap
 ## How to use this module
 
 ### Module Parameter
-The module currently has 3 configuration parameters that can be set at load time:
+The module currently has 4 configuration parameters that can be set at load time:
 
 `skip_hw_check`:\
 Set to `false` by default, this prevents the module checking to see if a valid *IT8528* exists, the check is put there so that the module does not interact with an unknown device I/O ports more than it needs in the case that the module is loaded on the wrong machine. This parameter should not be set under normal conditions and is used mostly for debugging.
@@ -152,6 +152,9 @@ Set to `false` by default, this prevents registering the hardware blink callback
 Set to `true` by default, this prevents the LED subsystem from turning of the LEDS when the module is unloaded. This is useful to keep enabled so that information can be conveyed by the LEDs even when then module is not loaded (for example, when shutting down, you might want the status LED to be a specific color and stay that way until the device has turned off).
 
 The pseudo-LED `panel_brightneess` which controls the brightness of all the LEDs is not affected by this parameter and always preserves its value on unloading the module.
+
+`input_poll_ms`:\
+Set to `100` by default, this is how often (in milliseconds) the EC is polled for button presses while the input device is open. Valid values are 20 to 2000. The buttons have no interrupt, so a press shorter than this interval can be missed. A higher interval lowers EC traffic a lower interval puts more stress on the EC (i.e. other actions such as temp or fan reading may be delayed). Only effetive when the input device is open, while the device is closed, EC buttons are not polled.
 
 ### Vital Product Data (VPD) Entries
 The VPD entries provide information about the device, known VPD entries can be read under `/sys/devices/platform/qnap8528/vpd`, the  following VPD entries are supported:
