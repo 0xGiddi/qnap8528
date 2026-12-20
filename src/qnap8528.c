@@ -743,6 +743,9 @@ static int qnap8528_led_slot_blink(struct led_classdev *cdev, unsigned long *del
 	if (!(*delay_on == 0 && *delay_off == 0) && (*delay_on < 80 || *delay_on > 140 || *delay_off < 80 || *delay_off > 140))
 		return -EINVAL;
 
+	if (sled->led_cdev.brightness == 2 && !sled->slot_cfg->has_locate)
+		return -EINVAL;
+
 	sled->is_hw_blink = true;
 
 	if ((sled->led_cdev.brightness == 2) && sled->slot_cfg->has_locate) {
