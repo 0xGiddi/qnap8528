@@ -544,9 +544,13 @@ static ssize_t qnap8528_vpd_attr_show(struct device *dev, struct qnap8528_device
 
 	for (i = 0; i < ((entry >> 0x10) & 0xff); i++) {
 		offs = (entry & 0xffff) + i;
-		if (qnap8528_ec_write(reg_a, (offs >> 8) & 0xff) || qnap8528_ec_write(reg_b, offs & 0xff) || qnap8528_ec_read(reg_c, &raw[i]))
+		if (qnap8528_ec_write(reg_a, (offs >> 8) & 0xff) || qnap8528_ec_write(reg_b, offs & 0xff))
 			return -EBUSY;
-		udelay(5000);
+		usleep_range(1000, 1500);
+
+		if (qnap8528_ec_read(reg_c, &raw[i]))
+			return -EBUSY;
+		usleep_range(5000, 6000);
 	}
 
 	return qnap8528_vpd_parse((entry >> 0x18) & 3, (entry >> 0x10) & 0xff, raw, buf);
