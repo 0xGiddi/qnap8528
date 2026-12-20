@@ -231,7 +231,7 @@ static int qnap8528_ec_hw_check(void)
 	release_region(0x2e, 2);
 
 	if (ret)
-		pr_err("Could not locate IT8528 EC device");
+		pr_err("Could not locate IT8528 EC device (chip ID 0x%04x, expected 0x%04x)", ec_id, QNAP8528_EC_CHIP_ID);
 	else
 		pr_info("IT8528 EC device found successfully");
 
