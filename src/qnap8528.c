@@ -457,7 +457,7 @@ static ssize_t qnap8528_eup_mode_attr_show(struct device *dev, struct device_att
 		return ret;
 
 	if (!(val & 0x08))
-		return -ENOTSUPP;
+		return -EOPNOTSUPP;
 
 	ret = qnap8528_ec_read(QNAP8528_EUP_MODE_REG, &val);
 	if (ret)
@@ -476,7 +476,7 @@ static ssize_t qnap8528_eup_mode_attr_store(struct device *dev, struct device_at
 		return ret;
 
 	if (!(val & 0x08))
-		return -ENOTSUPP;
+		return -EOPNOTSUPP;
 
 	ret = kstrtou8(buf, 10, &val);
 	if (ret)
@@ -509,7 +509,7 @@ static ssize_t qnap8528_vpd_attr_show(struct device *dev, struct qnap8528_device
 
 	if (data && (((entry >> 0x1a) & 3) != 0))
 		if (!data->config->features.vpd_bp_table)
-			return -ENOTSUPP;
+			return -EOPNOTSUPP;
 
 	if (data && (entry == 0xdeadbeef)) {
 		if (data->config->features.enc_serial_mb)
@@ -1219,7 +1219,7 @@ static int qnap8528_hwmon_read(struct device *dev, enum hwmon_sensor_types type,
 	default:
 		;
 	}
-	return -ENOTSUPP;
+	return -EOPNOTSUPP;
 }
 
 /*
@@ -1233,7 +1233,7 @@ static int qnap8528_hwmon_write(struct device *dev, enum hwmon_sensor_types type
 	int ret;
 
 	if (type != hwmon_pwm)
-		return -ENOTSUPP;
+		return -EOPNOTSUPP;
 
 	mutex_lock(&qnap8528_fan_pwm_lock);
 	switch (attr) {
@@ -1248,7 +1248,7 @@ static int qnap8528_hwmon_write(struct device *dev, enum hwmon_sensor_types type
 		ret = qnap8528_fan_pwm_enable_set(channel, val);
 		break;
 	default:
-		ret = -ENOTSUPP;
+		ret = -EOPNOTSUPP;
 	}
 	mutex_unlock(&qnap8528_fan_pwm_lock);
 	return ret;
@@ -1365,7 +1365,7 @@ static int qnap8528_probe(struct platform_device *pdev)
 
 	data->config = qnap8528_find_config();
 	if (!data->config)
-		return -ENOTSUPP;
+		return -ENODEV;
 
 	ret = qnap8528_register_inputs(&pdev->dev);
 	if (ret)
