@@ -1375,6 +1375,10 @@ static int qnap8528_probe(struct platform_device *pdev)
 	if (ret)
 		return ret;
 
+	if (!devm_request_region(&pdev->dev, QNAP8528_EC_CMD_PORT, 1, DRVNAME) ||
+	    !devm_request_region(&pdev->dev, QNAP8528_EC_DAT_PORT, 1, DRVNAME))
+		pr_warn("EC I/O ports 0x%x/0x%x are already in use, continuing", QNAP8528_EC_DAT_PORT, QNAP8528_EC_CMD_PORT);	
+
 	data = devm_kzalloc(&pdev->dev, sizeof(*data), GFP_KERNEL);
 	if (!data)
 		return -ENOMEM;
