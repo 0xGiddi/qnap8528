@@ -560,9 +560,9 @@ static ssize_t qnap8528_vpd_parse(int type, int size, char *raw, char *buf)
 
 	switch (type) {
 	case 0: /* String */
-		ret = strscpy(buf, raw, size);
+		ret = strscpy(buf, raw, size + 1);
 		if (ret < 0)
-			ret = size - 1;
+			ret = size;
 		break;
 	case 1: /* Number */
 		ret += scnprintf(buf, PAGE_SIZE, "0x");
