@@ -102,7 +102,6 @@
 #define QNAP8528_HWMON_MAX_CHANNELS 38
 
 
-
 struct qnap8528_device_attribute {
 	struct attribute attr;
 	ssize_t (*show)(struct device *dev, struct qnap8528_device_attribute *attr,
@@ -1821,7 +1820,7 @@ static struct qnap8528_config qnap8528_configs[] = {
 			{ NULL }
 		}
 	},
-	
+
 	{
 		"TVS-675", "Q08B0", "Q0890",
 		.features = {
@@ -2833,7 +2832,7 @@ static struct qnap8528_config qnap8528_configs[] = {
                         { .name = "hdd24", .ec_index = 24, .has_present = 1, .has_error = 1, .has_locate = 1},
             { NULL }
         }
-    },    
+    },
     {
         "TS-2477XU", "QZ504", "Q0070",
         {
@@ -3034,7 +3033,7 @@ static struct qnap8528_config qnap8528_configs[] = {
                         { .name = "ssd5", .ec_index = 9, .has_present = 1, .has_error = 1, .has_locate = 1},
             { NULL }
         }
-    },    
+    },
     {
         "TS-977XU", "QZ481", "Q0060",
         {
@@ -3823,7 +3822,7 @@ static struct qnap8528_config qnap8528_configs[] = {
             { NULL }
         }
     },
-	
+
 
 	/* Here add models without BP code */
 	{

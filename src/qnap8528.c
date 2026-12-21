@@ -30,9 +30,9 @@
  *		  Changed configuration search logic to support devices with MB code only
  *		  Added configuration for TS-464eU
  *  v1.9: Added TS-1277XU, TS-877XU, TS-1677XU, TS-2477XU, TS-977XU
- *  v1.10: Added more configs for TBS-464, TS-262, TS-262C, TS-264, 
+ *  v1.10: Added more configs for TBS-464, TS-262, TS-262C, TS-264,
  *		   TS-264C, TS-364, TS-462, TS-462C, TS-464, TS-564, TS-664
- *  v1.11: Added more configs for TS-253A, TS-453A, TBS-453A, TS-853A, 
+ *  v1.11: Added more configs for TS-253A, TS-453A, TBS-453A, TS-853A,
  *         TS-453MINI II, TS-653A, TS-553AS
  *  v1.12: Added TVS-473e, TVS-673e, TVS-873e support
  *  v1.13: Changed mappings of HDD leds for added devices in v1.12
@@ -49,7 +49,7 @@
  *		   added break in qnap8528_hwmon_is_visible before default case for future proofing.
  *		   Added BA-400, BA-600, BA-800 configs
  *  v1.20: Fixed MB date VPD location
- *  v1.21: Added EC processing delay before mutex unlock 
+ *  v1.21: Added EC processing delay before mutex unlock
  *  v1.22: Added TS-453B, TS-653B
  *  v1.23: Added Qu605 (by yuanl)
  *  v1.25: Fix vpd_bp_table and VPD logic to support table > 1
@@ -250,7 +250,7 @@ static int qnap8528_ec_wait_ibf_clear(void)
 	do {
 		if (!(inb(QNAP8528_EC_CMD_PORT) & BIT(1)))
 			return 0;
-		usleep_range(QNAP8528_EC_UDELAY, QNAP8528_EC_UDELAY + QNAP8528_EC_UDELAY / 10);	
+		usleep_range(QNAP8528_EC_UDELAY, QNAP8528_EC_UDELAY + QNAP8528_EC_UDELAY / 10);
 	} while (retries++ < QNAP8528_EC_MAX_RETRY);
 	return -EBUSY;
 }
@@ -263,7 +263,7 @@ static int qnap8528_ec_clear_obf(void)
 		if (!(inb(QNAP8528_EC_CMD_PORT) & BIT(0)))
 			return 0;
 		inb(QNAP8528_EC_DAT_PORT);
-		usleep_range(QNAP8528_EC_UDELAY, QNAP8528_EC_UDELAY + QNAP8528_EC_UDELAY / 10);	
+		usleep_range(QNAP8528_EC_UDELAY, QNAP8528_EC_UDELAY + QNAP8528_EC_UDELAY / 10);
 	} while (retries++ < QNAP8528_EC_MAX_RETRY);
 	return -EBUSY;
 }
@@ -275,7 +275,7 @@ static int qnap8528_ec_wait_obf_set(void)
 	do {
 		if (inb(QNAP8528_EC_CMD_PORT) & BIT(0))
 			return 0;
-		usleep_range(QNAP8528_EC_UDELAY, QNAP8528_EC_UDELAY + QNAP8528_EC_UDELAY / 10);	
+		usleep_range(QNAP8528_EC_UDELAY, QNAP8528_EC_UDELAY + QNAP8528_EC_UDELAY / 10);
 	} while (retries++ < QNAP8528_EC_MAX_RETRY);
 	return -EBUSY;
 }
@@ -504,13 +504,9 @@ static ssize_t qnap8528_vpd_attr_show(struct device *dev, struct qnap8528_device
 	char raw[QNAP8528_VPD_ENTRY_MAX + 1] = {0};
 	u32 entry = attr->vpd_entry;
 	struct qnap8528_dev_data *data = NULL;
-	
+
 	if (dev)
 		data = dev_get_drvdata(dev);
-
-	if (data && (((entry >> 0x1a) & 3) != 0))
-		if (!data->config->features.vpd_bp_table)
-			return -EOPNOTSUPP;
 
 	if (data && (entry == 0xdeadbeef)) {
 		if (data->config->features.enc_serial_mb)
@@ -518,6 +514,11 @@ static ssize_t qnap8528_vpd_attr_show(struct device *dev, struct qnap8528_device
 		else
 			entry = QNAP8528_VPD_ENC_SER_BP;
 	}
+
+	if (data && (((entry >> 0x1a) & 3) != 0))
+		if (!data->config->features.vpd_bp_table)
+			return -EOPNOTSUPP;
+
 	switch ((entry >> 0x1a) & 3) {
 	case 0:
 		reg_a = 0x56;
@@ -639,7 +640,7 @@ static int qnap8528_led_status_blink(struct led_classdev *cdev, unsigned long *d
 	/* HW blink acceptable range: measured blink rate for green and red is ~628ms on/off, tolerance of ~25% */
 	if (!(*delay_on == 0 && *delay_off == 0) && (*delay_on < 470 || *delay_on > 790 || *delay_off < 470 || *delay_off > 790))
 		return -EINVAL;
-	
+
 	sled->is_hw_blink = true;
 
 	if (cdev->brightness == 2)
@@ -698,7 +699,7 @@ static int qnap8528_led_slot_set(struct led_classdev *cdev,	enum led_brightness 
 	/*
 	 * Here comes a lot of logic, this might be unnecessary and writing to non-existent
 	 * LED EC register is OK, but we dont know that, so let's start branching like crazy.
-	 */ 
+	 */
 
 	/* Start with a clean state, disable all LED states */
 	if (sled->is_hw_blink) {
@@ -720,13 +721,13 @@ static int qnap8528_led_slot_set(struct led_classdev *cdev,	enum led_brightness 
 		sled->is_hw_blink = false;
 		break;
 	case 1:
-		/* Do we have a present LED? Good, otherwise treat as only error 
+		/* Do we have a present LED? Good, otherwise treat as only error
 		 * If no present, we also dont care about activity since its needs present
 		 * to be ON
 		 */
 		if (sled->slot_cfg->has_present) {
 			qnap8528_ec_write(EC_LED_DISK_PRESENT_ON_REG, sled->slot_cfg->ec_index);
-			
+
 			if (sled->is_hw_blink && sled->slot_cfg->has_active)
 				qnap8528_ec_write(EC_LED_DISK_ACTIVE_ON_REG, sled->slot_cfg->ec_index);
 
@@ -737,7 +738,7 @@ static int qnap8528_led_slot_set(struct led_classdev *cdev,	enum led_brightness 
 		/* Turn on error LED and blink if state was blinking */
 		if (sled->slot_cfg->has_error)
 			qnap8528_ec_write(EC_LED_DISK_ERROR_ON_REG, sled->slot_cfg->ec_index);
-		
+
 		if (sled->is_hw_blink && sled->slot_cfg->has_locate)
 			qnap8528_ec_write(EC_LED_DISK_LOCATE_ON_REG, sled->slot_cfg->ec_index);
 		break;
@@ -1342,7 +1343,7 @@ static struct qnap8528_config *qnap8528_find_config(void)
 
 	//  && qnap8528_configs[i].bp_model
 	for (i = 0; qnap8528_configs[i].mb_model; i++) {
-		//  || 
+		//  ||
 		if (!strnlen(qnap8528_configs[i].mb_model, 32))
 			continue;
 
@@ -1350,7 +1351,7 @@ static struct qnap8528_config *qnap8528_find_config(void)
 		if (strstr(mb_model, qnap8528_configs[i].mb_model)) {
 			pr_info("Model MB code match found");
 			if (strnlen(qnap8528_configs[i].bp_model, 32)) {
-				pr_info("Model config requires BP match too"); 
+				pr_info("Model config requires BP match too");
 				if (bp_s_size && strstr(bp_model, qnap8528_configs[i].bp_model)) {
 					pr_info("Model BP code match found, device model is %s", qnap8528_configs[i].name);
 					return &qnap8528_configs[i];
@@ -1384,7 +1385,7 @@ static int qnap8528_probe(struct platform_device *pdev)
 
 	if (!devm_request_region(&pdev->dev, QNAP8528_EC_CMD_PORT, 1, DRVNAME) ||
 	    !devm_request_region(&pdev->dev, QNAP8528_EC_DAT_PORT, 1, DRVNAME))
-		pr_warn("EC I/O ports 0x%x/0x%x are already in use, continuing", QNAP8528_EC_DAT_PORT, QNAP8528_EC_CMD_PORT);	
+		pr_warn("EC I/O ports 0x%x/0x%x are already in use, continuing", QNAP8528_EC_DAT_PORT, QNAP8528_EC_CMD_PORT);
 
 	data = devm_kzalloc(&pdev->dev, sizeof(*data), GFP_KERNEL);
 	if (!data)
