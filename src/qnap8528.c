@@ -91,6 +91,7 @@ module_param_named(input_poll_ms, qnap8528_input_poll_ms, uint, 0);
 MODULE_PARM_DESC(input_poll_ms, "Button poll interval in ms, valid values " __stringify(QNAP8528_INPUT_POLL_MIN) "-" __stringify(QNAP8528_INPUT_POLL_MAX) " (default " __stringify(QNAP8528_INPUT_POLL_TIME) ")");
 
 static DEFINE_MUTEX(qnap8528_ec_lock);
+static DEFINE_MUTEX(qnap8528_vpd_lock);
 
 static struct resource qnap8528_resources[] = {
 	DEFINE_RES_IO_NAMED(QNAP8528_EC_CMD_PORT, 1, DRVNAME),
@@ -542,18 +543,24 @@ static ssize_t qnap8528_vpd_attr_show(struct device *dev, struct qnap8528_device
 		return -EINVAL;
 	}
 
+	mutex_lock(&qnap8528_vpd_lock);
 	for (i = 0; i < ((entry >> 0x10) & 0xff); i++) {
 		offs = (entry & 0xffff) + i;
 		if (qnap8528_ec_write(reg_a, (offs >> 8) & 0xff) || qnap8528_ec_write(reg_b, offs & 0xff))
-			return -EBUSY;
+			goto vpd_busy;
 		usleep_range(1000, 1500);
 
 		if (qnap8528_ec_read(reg_c, &raw[i]))
-			return -EBUSY;
+			goto vpd_busy;
 		usleep_range(5000, 6000);
 	}
+	mutex_unlock(&qnap8528_vpd_lock);
 
 	return qnap8528_vpd_parse((entry >> 0x18) & 3, (entry >> 0x10) & 0xff, raw, buf);
+
+vpd_busy:
+	mutex_unlock(&qnap8528_vpd_lock);
+	return -EBUSY;
 }
 
 static ssize_t qnap8528_vpd_parse(int type, int size, char *raw, char *buf)
