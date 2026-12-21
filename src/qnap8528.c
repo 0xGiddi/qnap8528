@@ -60,6 +60,27 @@
  *         Added pwmX_enable to switch between host and EC fan control (by mafredri)
  *  v1.29: Added Qu805 / TS-865C (by LiboGuo)
  *         Added TS-1253DU-RP (by katajakasa)
+ *  v1.30: Added TS-251B (by rgilijamse)
+ *         Added redundant PSU status psu1_status/psu2_status (by katajakasa),
+ *           enabled on all models with EC PSU monitoring
+ *         Added hwmon fanX_fault (by MaXGitteR)
+ *         Added input_poll_ms module parameter, module parameters are now readable
+ *         Replaced EC busy-wait delays with sleeps
+ *         Fixed VPD read timing to match the HAL, sequencial VPD read EC actions are locked
+ *         Fixed VPD strings losing their last character, VPD numbers on
+ *           kernels < 6.2 and VPD dates on kernels < 5.14
+ *         Fixed enclosure_serial on models with the serial in the mainboard table
+ *         Fixed panel brightness setting the wrong bits in EC register 0x245
+ *         Fixed LEDs turning off on unload when a trigger is attached
+ *         Fixed red slot blink falling back to green without a locate LED
+ *         Fixed eup_mode read when it errors
+ *         PWM writes outside 0-255 are rejected
+ *         Return EOPNOTSUPP instead of ENOTSUPP, ENODEV for unknown models
+ *         Fixed NULL dereference on input allocation failure, check LED
+ *           registration errors, claim the EC I/O ports
+ *         Log the chip ID when the IT8528 check fails
+ *         Config fixes: identify LED, enclosure serial and VPD table flags,
+ *           removed unreachable duplicate entries
  */
 
 #include <linux/delay.h>
@@ -1485,7 +1506,7 @@ qnap8528_init_ret:
 
 MODULE_AUTHOR("0xGiddi <qnap8528@giddi.net>");
 MODULE_DESCRIPTION("QNAP IT8528 EC driver");
-MODULE_VERSION("1.29");
+MODULE_VERSION("1.30");
 MODULE_LICENSE("GPL");
 
 module_init(qnap8528_init);
