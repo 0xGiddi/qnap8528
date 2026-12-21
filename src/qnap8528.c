@@ -75,19 +75,19 @@
 #include "qnap8528.h"
 
 static bool qnap8528_skip_hw_check;
-module_param_named(skip_hw_check, qnap8528_skip_hw_check, bool, 0);
+module_param_named(skip_hw_check, qnap8528_skip_hw_check, bool, 0444);
 MODULE_PARM_DESC(skip_hw_check, "Skip HW check for IT8528 device");
 
 static bool qnap8528_blink_sw_only;
-module_param_named(blink_sw_only, qnap8528_blink_sw_only, bool, 0);
+module_param_named(blink_sw_only, qnap8528_blink_sw_only, bool, 0444);
 MODULE_PARM_DESC(blink_sw_only, "Disable hardware blinking and only use software blinking (less quirky but ties up EC for fast blinking)");
 
 static bool qnap8528_preserve_leds = true;
-module_param_named(preserve_leds, qnap8528_preserve_leds, bool, 0);
+module_param_named(preserve_leds, qnap8528_preserve_leds, bool, 0444);
 MODULE_PARM_DESC(preserve_leds, "Preserve LED states on module unload (default on)");
 
 static unsigned int qnap8528_input_poll_ms = QNAP8528_INPUT_POLL_TIME;
-module_param_named(input_poll_ms, qnap8528_input_poll_ms, uint, 0);
+module_param_named(input_poll_ms, qnap8528_input_poll_ms, uint, 0444);
 MODULE_PARM_DESC(input_poll_ms, "Button poll interval in ms, valid values " __stringify(QNAP8528_INPUT_POLL_MIN) "-" __stringify(QNAP8528_INPUT_POLL_MAX) " (default " __stringify(QNAP8528_INPUT_POLL_TIME) ")");
 
 static DEFINE_MUTEX(qnap8528_ec_lock);
@@ -875,7 +875,7 @@ static int qnap8528_register_leds(struct device *dev)
 		data->led_10g.cdev.brightness_set_blocking = qnap8528_led_10g_set;
 		ret = devm_led_classdev_register(dev, &data->led_10g.cdev);
 		if (ret)
-			return ret;	
+			return ret;
 	}
 
 	if (data->config->features.led_brightness) {
