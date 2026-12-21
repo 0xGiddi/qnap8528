@@ -501,7 +501,7 @@ static ssize_t qnap8528_eup_mode_attr_store(struct device *dev, struct device_at
 static ssize_t qnap8528_vpd_attr_show(struct device *dev, struct qnap8528_device_attribute *attr, char *buf)
 {
 	u16 i, reg_a, reg_b, reg_c, offs;
-	char raw[QNAP8528_VPD_ENTRY_MAX + 1] = {0};
+	u8 raw[QNAP8528_VPD_ENTRY_MAX + 1] = {0};
 	u32 entry = attr->vpd_entry;
 	struct qnap8528_dev_data *data = NULL;
 
@@ -564,7 +564,7 @@ vpd_busy:
 	return -EBUSY;
 }
 
-static ssize_t qnap8528_vpd_parse(int type, int size, char *raw, char *buf)
+static ssize_t qnap8528_vpd_parse(int type, int size, u8 *raw, char *buf)
 {
 	int ret = 0;
 	u16 i, offs;
@@ -573,7 +573,7 @@ static ssize_t qnap8528_vpd_parse(int type, int size, char *raw, char *buf)
 
 	switch (type) {
 	case 0: /* String */
-		ret = strscpy(buf, raw, size + 1);
+		ret = strscpy(buf, (const char *)raw, size + 1);
 		if (ret < 0)
 			ret = size;
 		break;
