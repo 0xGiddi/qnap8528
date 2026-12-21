@@ -223,6 +223,8 @@ static struct attribute *qnap8528_led_status_attrs[] = {
 };
 ATTRIBUTE_GROUPS(qnap8528_led_status);
 
+static bool qnap8528_unloading;
+
 static int qnap8528_ec_hw_check(void)
 {
 	int ret = 0;
@@ -605,6 +607,12 @@ static ssize_t qnap8528_vpd_parse(int type, int size, u8 *raw, char *buf)
 	return ret;
 }
 
+
+static bool qnap8528_led_keep_state(struct led_classdev *cdev)
+{
+	return READ_ONCE(qnap8528_unloading) || (cdev->flags & LED_UNREGISTERING);
+}
+
 static ssize_t blink_bicolor_store(struct device *dev, struct device_attribute *attr, const char *buf, size_t count)
 {
 	int ret = -EINVAL;
@@ -618,7 +626,7 @@ static int qnap8528_led_status_set(struct led_classdev *cdev, enum led_brightnes
 {
 	struct qnap8528_system_led *sled = container_of(cdev, struct qnap8528_system_led, cdev);
 
-	if (qnap8528_preserve_leds && (cdev->flags & LED_UNREGISTERING))
+	if (qnap8528_preserve_leds && qnap8528_led_keep_state(cdev))
 		return 0;
 
 	if (brightness) {
@@ -654,7 +662,7 @@ static int qnap8528_led_status_blink(struct led_classdev *cdev, unsigned long *d
 
 static int qnap8528_led_usb_set(struct led_classdev *cdev, enum led_brightness brightness)
 {
-	if (qnap8528_preserve_leds && (cdev->flags & LED_UNREGISTERING))
+	if (qnap8528_preserve_leds && qnap8528_led_keep_state(cdev))
 		return 0;
 	return qnap8528_ec_write(QNAP8528_LED_USB_REG, brightness ? 2 : 0);
 }
@@ -670,7 +678,7 @@ static int qnap8528_led_usb_blink(struct led_classdev *cdev, unsigned long *dela
 
 static int qnap8528_led_ident_set(struct led_classdev *cdev, enum led_brightness brightness)
 {
-	if (qnap8528_preserve_leds && (cdev->flags & LED_UNREGISTERING))
+	if (qnap8528_preserve_leds && qnap8528_led_keep_state(cdev))
 		return 0;
 
 	return qnap8528_ec_write(QNAP8528_LED_IDENT_REG, brightness ? 1 : 2);
@@ -678,14 +686,14 @@ static int qnap8528_led_ident_set(struct led_classdev *cdev, enum led_brightness
 
 static int qnap8528_led_jbod_set(struct led_classdev *cdev, enum led_brightness brightness)
 {
-	if (qnap8528_preserve_leds && (cdev->flags & LED_UNREGISTERING))
+	if (qnap8528_preserve_leds && qnap8528_led_keep_state(cdev))
 		return 0;
 	return qnap8528_ec_write(QNAP8528_LED_JBOD_REG, !!brightness);
 }
 
 static int qnap8528_led_10g_set(struct led_classdev *cdev, enum led_brightness brightness)
 {
-	if (qnap8528_preserve_leds && (cdev->flags & LED_UNREGISTERING))
+	if (qnap8528_preserve_leds && qnap8528_led_keep_state(cdev))
 		return 0;
 	return qnap8528_ec_write(QNAP8528_LED_10G_REG, !!brightness);
 }
@@ -694,7 +702,7 @@ static int qnap8528_led_slot_set(struct led_classdev *cdev,	enum led_brightness 
 {
 	struct qnap8528_slot_led *sled = container_of(cdev, struct qnap8528_slot_led, led_cdev);
 
-	if (qnap8528_preserve_leds && (cdev->flags & LED_UNREGISTERING))
+	if (qnap8528_preserve_leds && qnap8528_led_keep_state(cdev))
 		return 0;
 
 	/*
@@ -782,7 +790,7 @@ static int qnap8528_led_panel_brightness_set(struct led_classdev *cdev, enum led
 	u8 tmp;
 
 	/* Always preserve the panel brightness, no matter the param */
-	if ((cdev->flags & LED_UNREGISTERING))
+	if (qnap8528_led_keep_state(cdev))
 		return 0;
 
 	ret = qnap8528_ec_write(0x243, brightness);
@@ -1379,6 +1387,11 @@ static struct qnap8528_config *qnap8528_find_config(void)
 	return 0;
 }
 
+static void qnap8528_mark_unloading(void *unused)
+{
+	WRITE_ONCE(qnap8528_unloading, true);
+}
+
 static int qnap8528_probe(struct platform_device *pdev)
 {
 	int ret = 0;
@@ -1414,7 +1427,12 @@ static int qnap8528_probe(struct platform_device *pdev)
 	if (ret)
 		return ret;
 
+	WRITE_ONCE(qnap8528_unloading, false);
 	ret = qnap8528_register_leds(&pdev->dev);
+	if (ret)
+		return ret;
+
+	ret = devm_add_action(&pdev->dev, qnap8528_mark_unloading, NULL);
 	if (ret)
 		return ret;
 

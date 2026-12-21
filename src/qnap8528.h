@@ -242,6 +242,7 @@ static ssize_t qnap8528_psu2_status_attr_show(struct device *dev, struct device_
 static ssize_t qnap8528_vpd_attr_show(struct device *dev, struct qnap8528_device_attribute *attr, char *buf);
 static ssize_t qnap8528_vpd_parse(int type, int size, u8 *raw, char *buf);
 
+static bool qnap8528_led_keep_state(struct led_classdev *cdev);
 static ssize_t blink_bicolor_store(struct device *dev, struct device_attribute *attr, const char *buf, size_t count);
 static int qnap8528_led_status_set(struct led_classdev *cdev, enum led_brightness brightness);
 static int qnap8528_led_status_blink(struct led_classdev *led_cdev, unsigned long *delay_on, unsigned long *delay_off);
