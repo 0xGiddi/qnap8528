@@ -217,6 +217,12 @@ static struct hwmon_chip_info qnap8528_hwmon_chip_info = {
 
 static DEVICE_ATTR_WO(blink_bicolor);
 
+static struct attribute *qnap8528_led_status_attrs[] = {
+	&dev_attr_blink_bicolor.attr,
+	NULL
+};
+ATTRIBUTE_GROUPS(qnap8528_led_status);
+
 static int qnap8528_ec_hw_check(void)
 {
 	int ret = 0;
@@ -612,13 +618,8 @@ static int qnap8528_led_status_set(struct led_classdev *cdev, enum led_brightnes
 {
 	struct qnap8528_system_led *sled = container_of(cdev, struct qnap8528_system_led, cdev);
 
-	if (cdev->flags & LED_UNREGISTERING) {
-		if (!qnap8528_blink_sw_only)
-			device_remove_file(cdev->dev, &dev_attr_blink_bicolor);
-
-		if (qnap8528_preserve_leds)
-			return 0;
-	}
+	if (qnap8528_preserve_leds && (cdev->flags & LED_UNREGISTERING))
+		return 0;
 
 	if (brightness) {
 		if(sled->is_hw_blink)
@@ -826,8 +827,8 @@ static int qnap8528_register_leds(struct device *dev)
 		data->led_status.cdev.max_brightness = 2;
 		data->led_status.cdev.brightness_set_blocking = qnap8528_led_status_set;
 		data->led_status.cdev.blink_set = qnap8528_blink_sw_only ? NULL : qnap8528_led_status_blink;
-		devm_led_classdev_register(dev, &data->led_status.cdev);
-		ret = qnap8528_blink_sw_only ? 0 : device_create_file(data->led_status.cdev.dev, &dev_attr_blink_bicolor);
+		data->led_status.cdev.groups = qnap8528_blink_sw_only ? NULL : qnap8528_led_status_groups;
+		ret = devm_led_classdev_register(dev, &data->led_status.cdev);
 		if (ret)
 			return ret;
 	}
@@ -837,35 +838,45 @@ static int qnap8528_register_leds(struct device *dev)
 		data->led_usb.cdev.max_brightness = 1;
 		data->led_usb.cdev.brightness_set_blocking = qnap8528_led_usb_set;
 		data->led_usb.cdev.blink_set = qnap8528_blink_sw_only ? NULL : qnap8528_led_usb_blink;
-		devm_led_classdev_register(dev, &data->led_usb.cdev);
+		ret = devm_led_classdev_register(dev, &data->led_usb.cdev);
+		if (ret)
+			return ret;
 	}
 
 	if (data->config->features.led_ident) {
 		data->led_ident.cdev.name = DRVNAME "::ident";
 		data->led_ident.cdev.max_brightness = 1;
 		data->led_ident.cdev.brightness_set_blocking = qnap8528_led_ident_set;
-		devm_led_classdev_register(dev, &data->led_ident.cdev);
+		ret = devm_led_classdev_register(dev, &data->led_ident.cdev);
+		if (ret)
+			return ret;
 	}
 
 	if (data->config->features.led_jbod) {
 		data->led_jbod.cdev.name = DRVNAME "::jbod";
 		data->led_jbod.cdev.max_brightness = 1;
 		data->led_jbod.cdev.brightness_set_blocking = qnap8528_led_jbod_set;
-		devm_led_classdev_register(dev, &data->led_jbod.cdev);
+		ret = devm_led_classdev_register(dev, &data->led_jbod.cdev);
+		if (ret)
+			return ret;
 	}
 
 	if (data->config->features.led_10g) {
 		data->led_10g.cdev.name = DRVNAME "::10GbE";
 		data->led_10g.cdev.max_brightness = 1;
 		data->led_10g.cdev.brightness_set_blocking = qnap8528_led_10g_set;
-		devm_led_classdev_register(dev, &data->led_10g.cdev);
+		ret = devm_led_classdev_register(dev, &data->led_10g.cdev);
+		if (ret)
+			return ret;	
 	}
 
 	if (data->config->features.led_brightness) {
 		data->led_brightness.cdev.name = DRVNAME "::panel_brightness";
 		data->led_brightness.cdev.max_brightness = 100;
 		data->led_brightness.cdev.brightness_set_blocking = qnap8528_led_panel_brightness_set;
-		devm_led_classdev_register(dev, &data->led_brightness.cdev);
+		ret = devm_led_classdev_register(dev, &data->led_brightness.cdev);
+		if (ret)
+			return ret;
 	}
 
 	if (data->config->slots) {
@@ -886,7 +897,9 @@ static int qnap8528_register_leds(struct device *dev)
 			sled->led_cdev.brightness_set_blocking = qnap8528_led_slot_set;
 			sled->led_cdev.blink_set = ((slots[i].has_active || slots[i].has_locate) && !qnap8528_blink_sw_only) ? qnap8528_led_slot_blink : NULL;
 			sled->pdev = dev;
-			devm_led_classdev_register(dev, &sled->led_cdev);
+			ret = devm_led_classdev_register(dev, &sled->led_cdev);
+			if (ret)
+				return ret;
 		}
 	}
 	pr_info("LED devices registered");
