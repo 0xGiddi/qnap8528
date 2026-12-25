@@ -1103,8 +1103,8 @@ static void qnap8528_input_poll(struct input_dev *input)
 		return;
 
 	input_event(input, EV_KEY, BTN_0, !!(val & QNAP8528_INPUT_BTN_CHASSIS));
-	input_event(input, EV_KEY, BTN_1, !!(val & QNAP8528_INPUT_BTN_COPY));
-	input_event(input, EV_KEY, BTN_2, !!(val & QNAP8528_INPUT_BTN_RESET));
+	input_event(input, EV_KEY, BTN_1, !!(val & QNAP8528_INPUT_BTN_RESET));
+	input_event(input, EV_KEY, BTN_2, !!(val & QNAP8528_INPUT_BTN_COPY));
 	input_sync(input);
 }
 
