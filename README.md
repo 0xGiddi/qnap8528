@@ -95,7 +95,7 @@ This method has the benefit that it does not require a local shell and does not 
 4. Enter the `src` directory of the project `cd qnap8528-<version>/src`.
 5. Run `make`, **without `sudo`** (as `truenas_admin` or `root` if using local console)
 6. Check that the module compiled successfully with `echo $?` (should be `0`) and that the `qnap8528.ko` was created.
-7. Copy the kernel module to the Linux modules directory `sudo cp qnap8528.ko /lib/modules/$(uname -r)/extra`
+7. Copy the kernel module to the Linux modules directory `sudo cp qnap8528.ko /lib/modules/$(uname -r)/extra/`
 8. Run `sudo depmod -a` to updated the modules database.
 9. Module is installed and can be probed, follow [autoload-module-on-startup-with-systemd](#autoload-module-on-startup-with-systemd) to autoload on boot or manually probe using `modprobe qnap8528`.
 
