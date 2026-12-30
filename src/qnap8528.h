@@ -230,6 +230,7 @@ static int qnap8528_ec_read(u16 command, u8 *data);
 static int qnap8528_ec_write(u16 command, u8 data);
 
 static umode_t qnap8528_ec_attr_check_visible(struct kobject *kobj, struct attribute *attr, int n);
+static ssize_t qnap8528_model_name_attr_show(struct device *dev, struct device_attribute *attr, char *buf);
 static ssize_t qnap8528_fw_version_attr_show(struct device *dev, struct device_attribute *attr, char *buf);
 static ssize_t qnap8528_cpld_version_attr_show(struct device *dev, struct device_attribute *attr, char *buf);
 static ssize_t qnap8528_power_recovery_attr_show(struct device *dev, struct device_attribute *attr, char *buf);

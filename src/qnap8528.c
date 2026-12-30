@@ -122,6 +122,18 @@ static struct resource qnap8528_resources[] = {
 
 static struct platform_device *qnap8528_pdevice;
 
+static DEVICE_ATTR(model_name, 0444, qnap8528_model_name_attr_show, NULL);
+
+static struct attribute *qnap8528_device_attrs[] = {
+	&dev_attr_model_name.attr,
+	NULL
+};
+
+static const struct attribute_group qnap8528_device_attr_group = {
+	.attrs = qnap8528_device_attrs
+};
+
+
 static DEVICE_ATTR(fw_version, 0444, qnap8528_fw_version_attr_show, NULL);
 static DEVICE_ATTR(cpld_version, 0444, qnap8528_cpld_version_attr_show, NULL);
 static DEVICE_ATTR(power_recovery, 0644, qnap8528_power_recovery_attr_show, qnap8528_power_recovery_attr_store);
@@ -184,6 +196,7 @@ static const struct attribute_group qnap8528_vpd_attr_group = {
 };
 
 static const struct attribute_group *qnap8528_pdriver_attr_groups[] = {
+	&qnap8528_device_attr_group,
 	&qnap8528_ec_attr_group,
 	&qnap8528_vpd_attr_group,
 	NULL
@@ -393,6 +406,13 @@ static umode_t qnap8528_ec_attr_check_visible(struct kobject *kobj, struct attri
 		return 0;
 
 	return attr->mode;
+}
+
+static ssize_t qnap8528_model_name_attr_show(struct device *dev, struct device_attribute *attr, char *buf)
+{
+	struct qnap8528_dev_data *data = dev_get_drvdata(dev);
+
+	return scnprintf(buf, PAGE_SIZE, "%s", data->config->name);
 }
 
 static ssize_t qnap8528_fw_version_attr_show(struct device *dev, struct device_attribute *attr, char *buf)
