@@ -13,6 +13,7 @@
   - [Removing the module](#removing-the-module)
 - [How to use this module](#how-to-use-this-module)
   - [Module Parameter](#module-parameter)
+  - [Model Name](#model-name)
   - [Vital Product Data (VPD) Entries](#vital-product-data-vpd-entries)
   - [EC Firmware version and CPLD version](#ec-firmware-version-and-cpld-version)
   - [Energy-using Products (EuP) and Power Recovery modes](#energy-using-products-eup-and-power-recovery-modes)
@@ -155,6 +156,9 @@ The pseudo-LED `panel_brightneess` which controls the brightness of all the LEDs
 
 `input_poll_ms`:\
 Set to `100` by default, this is how often (in milliseconds) the EC is polled for button presses while the input device is open. Valid values are 20 to 2000. The buttons have no interrupt, so a press shorter than this interval can be missed. A higher interval lowers EC traffic a lower interval puts more stress on the EC (i.e. other actions such as temp or fan reading may be delayed). Only effetive when the input device is open, while the device is closed, EC buttons are not polled.
+
+### Model Name
+The name of the model config that was matched can be read from `/sys/devices/platform/qnap8528/model_name`.
 
 ### Vital Product Data (VPD) Entries
 The VPD entries provide information about the device, known VPD entries can be read under `/sys/devices/platform/qnap8528/vpd`, the  following VPD entries are supported:
