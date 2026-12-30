@@ -398,7 +398,7 @@ static struct qnap8528_config qnap8528_configs[] = {
 		}
 	},
 	{
-		"TNS-C1083X", "Q0411", "Q0490",
+		"TNS-c1083X", "Q0411", "Q0490",
 		.features = {
 			.pwr_recovery   = 1,
 			.led_status     = 1,
@@ -1236,7 +1236,7 @@ static struct qnap8528_config qnap8528_configs[] = {
 		}
 	},
 	{
-		"TS-855EU", "Q0BT0", "Q0BU0",
+		"TS-855eU", "Q0BT0", "Q0BU0",
 		.features = {
 			.pwr_recovery   = 1,
 			.eup_mode       = 1,
@@ -1312,7 +1312,7 @@ static struct qnap8528_config qnap8528_configs[] = {
 		}
 	},
 	{
-		"TS-873AEU", "Q0AK0", "Q0AO0",
+		"TS-873AeU", "Q0AK0", "Q0AO0",
 		.features = {
 			.pwr_recovery   = 1,
 			.led_status     = 1,
@@ -1334,7 +1334,7 @@ static struct qnap8528_config qnap8528_configs[] = {
 		}
 	},
 	{
-		"TS-873AEU-RP", "Q0AK0", "Q0AO1",
+		"TS-873AeU-RP", "Q0AK0", "Q0AO1",
 		.features = {
 			.pwr_recovery   = 1,
 			.led_status     = 1,
@@ -2019,7 +2019,7 @@ static struct qnap8528_config qnap8528_configs[] = {
 		}
 	},
 	{
-		"TVS-H674T", "B6491", "Q0BK0",
+		"TVS-h674T", "B6491", "Q0BK0",
 		.features = {
 			.led_brightness = 1,
 			.led_status     = 1,
@@ -2041,7 +2041,7 @@ static struct qnap8528_config qnap8528_configs[] = {
 		}
 	},
 	{
-		"TVS-H674X", "B6492", "Q0BK0",
+		"TVS-h674X", "B6492", "Q0BK0",
 		.features = {
 			.led_brightness = 1,
 			.led_status     = 1,
@@ -2063,7 +2063,7 @@ static struct qnap8528_config qnap8528_configs[] = {
 		}
 	},
 	{
-		"TVS-H874T", "B6491", "Q0AA0",
+		"TVS-h874T", "B6491", "Q0AA0",
 		.features = {
 			.led_brightness = 1,
 			.led_status     = 1,
@@ -2087,7 +2087,7 @@ static struct qnap8528_config qnap8528_configs[] = {
 		}
 	},
 	{
-		"TVS-H874X", "B6492", "Q0AA0",
+		"TVS-h874X", "B6492", "Q0AA0",
 		.features = {
 			.led_brightness = 1,
 			.led_status     = 1,
@@ -2230,7 +2230,7 @@ static struct qnap8528_config qnap8528_configs[] = {
 		}
 	},
 	{
-		"TS-864EU", "Q0AN0", "Q0AS0",
+		"TS-864eU", "Q0AN0", "Q0AS0",
 		{
 			.led_status     = 1,
 			.led_jbod       = 1,
@@ -2542,7 +2542,7 @@ static struct qnap8528_config qnap8528_configs[] = {
         }
     },
 	{
-		"TS-253BE", "QY472", "QY570",
+		"TS-253Be", "QY472", "QY570",
 		{
 			.pwr_recovery   = 1,
 			.eup_mode       = 1,
@@ -2578,7 +2578,7 @@ static struct qnap8528_config qnap8528_configs[] = {
 		}
 	},
 		{
-		"TS-453BE", "QY472", "QY580",
+		"TS-453Be", "QY472", "QY580",
 		{
 			.pwr_recovery   = 1,
 			.eup_mode       = 1,
@@ -3370,7 +3370,7 @@ static struct qnap8528_config qnap8528_configs[] = {
         }
     },
 	{
-        "TVS-473E", "QY030", "QY040",
+        "TVS-473e", "QY030", "QY040",
         {
             .pwr_recovery   = 1,
             .eup_mode       = 1,
@@ -3392,7 +3392,7 @@ static struct qnap8528_config qnap8528_configs[] = {
         }
     },
         {
-        "TVS-673E", "QY030", "QY050",
+        "TVS-673e", "QY030", "QY050",
         {
             .pwr_recovery   = 1,
             .eup_mode       = 1,
@@ -3416,7 +3416,7 @@ static struct qnap8528_config qnap8528_configs[] = {
         }
     },
         {
-        "TVS-873E", "QY030", "QY060",
+        "TVS-873e", "QY030", "QY060",
         {
             .pwr_recovery   = 1,
             .eup_mode       = 1,
@@ -3759,7 +3759,7 @@ static struct qnap8528_config qnap8528_configs[] = {
         }
     },
     {
-        "QU805", "SA1450", "SB1370",
+        "Qu805", "SA1450", "SB1370",
         {
             .led_brightness = 1,
             .led_status     = 1,
@@ -3783,7 +3783,7 @@ static struct qnap8528_config qnap8528_configs[] = {
         }
     },
 	{
-        "QU605", "SA1450", "SB1360",
+        "Qu605", "SA1450", "SB1360",
         {
             .led_brightness = 1,
             .led_status     = 1,
@@ -3828,7 +3828,7 @@ static struct qnap8528_config qnap8528_configs[] = {
 
 	/* Here add models without BP code */
 	{
-		"TS-453BMINI", "QY600", "",
+		"TS-453Bmini", "QY600", "",
 		{
 			.pwr_recovery   = 1,
 			.eup_mode       = 1,
@@ -3849,7 +3849,7 @@ static struct qnap8528_config qnap8528_configs[] = {
 		}
 	},
 	{
-		"TS-453DMINI", "SAO40", "",
+		"TS-453Dmini", "SAO40", "",
 		{
 			.pwr_recovery   = 1,
 			.eup_mode       = 1,
@@ -3906,7 +3906,7 @@ static struct qnap8528_config qnap8528_configs[] = {
 		}
 	},
 	{
-		"TS-464EU", "Q0930", "",
+		"TS-464eU", "Q0930", "",
 		{
 			.eup_mode       = 1,
 			.led_status     = 1,
@@ -3962,7 +3962,7 @@ static struct qnap8528_config qnap8528_configs[] = {
         }
     },
 	{
-        "TS-453MINI II", "QX580", "",
+        "TS-453mini II", "QX580", "",
         {
             .pwr_recovery   = 1,
             .eup_mode       = 1,
