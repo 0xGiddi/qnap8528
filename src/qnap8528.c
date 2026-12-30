@@ -664,9 +664,16 @@ static ssize_t blink_bicolor_store(struct device *dev, struct device_attribute *
 static int qnap8528_led_status_set(struct led_classdev *cdev, enum led_brightness brightness)
 {
 	struct qnap8528_system_led *sled = container_of(cdev, struct qnap8528_system_led, cdev);
+	struct qnap8528_dev_data *data = container_of(cdev, struct qnap8528_dev_data, led_status.cdev);
 
 	if (qnap8528_preserve_leds && qnap8528_led_keep_state(cdev))
 		return 0;
+
+	/* No green LED to turn on, only turn red OFF, same as slots without a present LED */
+	if (brightness == 1 && data->config->features.led_status_red_only) {
+		qnap8528_ec_write(QNAP8528_LED_STATUS_REG, 0);
+		return 0;
+	}
 
 	if (brightness) {
 		if(sled->is_hw_blink)
@@ -684,6 +691,7 @@ static int qnap8528_led_status_set(struct led_classdev *cdev, enum led_brightnes
 static int qnap8528_led_status_blink(struct led_classdev *cdev, unsigned long *delay_on, unsigned long *delay_off)
 {
 	struct qnap8528_system_led *sled = container_of(cdev, struct qnap8528_system_led, cdev);
+	struct qnap8528_dev_data *data = container_of(cdev, struct qnap8528_dev_data, led_status.cdev);
 
 	/* HW blink acceptable range: measured blink rate for green and red is ~628ms on/off, tolerance of ~25% */
 	if (!(*delay_on == 0 && *delay_off == 0) && (*delay_on < 470 || *delay_on > 790 || *delay_off < 470 || *delay_off > 790))
@@ -693,6 +701,8 @@ static int qnap8528_led_status_blink(struct led_classdev *cdev, unsigned long *d
 
 	if (cdev->brightness == 2)
 		qnap8528_ec_write(QNAP8528_LED_STATUS_REG, 4);
+	else if (data->config->features.led_status_red_only)
+		qnap8528_ec_write(QNAP8528_LED_STATUS_REG, cdev->brightness ? 0 : 4);
 	else
 		qnap8528_ec_write(QNAP8528_LED_STATUS_REG, 3);
 
@@ -873,7 +883,9 @@ static int qnap8528_register_leds(struct device *dev)
 		data->led_status.cdev.max_brightness = 2;
 		data->led_status.cdev.brightness_set_blocking = qnap8528_led_status_set;
 		data->led_status.cdev.blink_set = qnap8528_blink_sw_only ? NULL : qnap8528_led_status_blink;
-		data->led_status.cdev.groups = qnap8528_blink_sw_only ? NULL : qnap8528_led_status_groups;
+		/* The bicolor blink needs both colors, now that we support red only */
+		if (!qnap8528_blink_sw_only && !data->config->features.led_status_red_only)
+			data->led_status.cdev.groups = qnap8528_led_status_groups;
 		ret = devm_led_classdev_register(dev, &data->led_status.cdev);
 		if (ret)
 			return ret;

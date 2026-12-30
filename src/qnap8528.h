@@ -128,6 +128,7 @@ struct qnap8528_device_attribute {
  * @eup_mode            Can EuP mode be set
  * @led_brightness      Has global LED brightness control
  * @led_status          Has Status LED
+ * @led_status_red_only Status LED has no green, only red (needs led_status too)
  * @led_10g             Has 10GiB indicator LED
  * @led_usb             Has USB led
  * @led_jbod            Has JBOD (attached storage) LED
@@ -148,6 +149,7 @@ struct qnap8528_features {
 	u32 enc_serial_mb:1;
 	u32 vpd_bp_table:2;
 	u32 psu_status:1;
+	u32 led_status_red_only:1;
 };
 
 /*

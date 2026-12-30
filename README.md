@@ -281,7 +281,7 @@ Following is a list of supported leds (without the `qnap8528::` prefix):
 |Panel Brightness|`panel_brightness`|`0`-`100` for Off, Max Brightness| Affects all LEDs
 
 ***Status LED Note***\
-The status LED is a special case where it can blink red and green in an alternating pattern, a special attribute `blink_bicolor` is created (if hardware blink was not disabled) which when written to with any value (except an empty string) will set the the *Status* LEDs into the green-red blinking pattern. To disable this, set the brightness of the LED to anything else.
+The status LED is a special case where it can blink red and green in an alternating pattern, a special attribute `blink_bicolor` is created (if hardware blink was not disabled) which when written to with any value (except an empty string) will set the the *Status* LEDs into the green-red blinking pattern. To disable this, set the brightness of the LED to anything else. On models where the status LED is only red, writing `1` turns the LED off, `2` is red and `blink_bicolor` is not created.
 
 **Why not use separate LED devices for each color?**\
 Since the LEDs are either ON or OFF and colors cannot be mixed, a design choice was made that each LED is represented by a single kernel LED device, this not just cuts down on the number of LED entries created in the `/sys/class/leds` directory (especially when having 2 LEDs per disk), but it also makes it easier to keep track of the states of two connected LEDs more manageable.
