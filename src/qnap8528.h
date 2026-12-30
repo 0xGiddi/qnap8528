@@ -3826,9 +3826,488 @@ static struct qnap8528_config qnap8528_configs[] = {
             { NULL }
         }
     },
-
+	{
+		"TES-2285U", "QX540", "QZ080",
+		{
+			.pwr_recovery   = 1,
+			.led_status     = 1,
+			.led_10g        = 1,
+			.led_jbod       = 1,
+			.vpd_bp_table   = 1,
+			.psu_status     = 1,
+		},
+		.fans = (u8[]){ 1, 2, 3, 4, 0},
+		.slots = (struct qnap8528_slot_config[]){
+			{ .name = "ssd1", .ec_index = 4, .has_present = 1, .has_error = 1, .has_locate = 1},
+			{ .name = "ssd2", .ec_index = 5, .has_present = 1, .has_error = 1, .has_locate = 1},
+			{ .name = "ssd3", .ec_index = 6, .has_present = 1, .has_error = 1, .has_locate = 1},
+			{ .name = "ssd4", .ec_index = 1, .has_present = 1, .has_error = 1, .has_locate = 1},
+			{ .name = "ssd5", .ec_index = 2, .has_present = 1, .has_error = 1, .has_locate = 1},
+			{ .name = "ssd6", .ec_index = 3, .has_present = 1, .has_error = 1, .has_locate = 1},
+			{ NULL }
+		}
+	},
+	{
+		"TES-30A85U", "QX541", "QV970",
+		{
+			.pwr_recovery   = 1,
+			.led_status     = 1,
+			.led_10g        = 1,
+			.led_jbod       = 1,
+			.vpd_bp_table   = 1,
+			.psu_status     = 1,
+		},
+		.fans = (u8[]){ 1, 2, 3, 4, 0},
+		.slots = (struct qnap8528_slot_config[]){
+			{ .name = "ssd1", .ec_index = 4, .has_present = 1, .has_error = 1, .has_locate = 1},
+			{ .name = "ssd2", .ec_index = 5, .has_present = 1, .has_error = 1, .has_locate = 1},
+			{ .name = "ssd3", .ec_index = 6, .has_present = 1, .has_error = 1, .has_locate = 1},
+			{ .name = "ssd4", .ec_index = 1, .has_present = 1, .has_error = 1, .has_locate = 1},
+			{ .name = "ssd5", .ec_index = 2, .has_present = 1, .has_error = 1, .has_locate = 1},
+			{ .name = "ssd6", .ec_index = 3, .has_present = 1, .has_error = 1, .has_locate = 1},
+			{ NULL }
+		}
+	},
+	{
+		"TES-30A85U", "QX541", "QV971",
+		{
+			.pwr_recovery   = 1,
+			.led_status     = 1,
+			.led_10g        = 1,
+			.led_jbod       = 1,
+			.vpd_bp_table   = 1,
+			.psu_status     = 1,
+		},
+		.fans = (u8[]){ 1, 2, 3, 4, 0},
+		.slots = (struct qnap8528_slot_config[]){
+			{ .name = "ssd1", .ec_index = 4, .has_present = 1, .has_error = 1, .has_locate = 1},
+			{ .name = "ssd2", .ec_index = 5, .has_present = 1, .has_error = 1, .has_locate = 1},
+			{ .name = "ssd3", .ec_index = 6, .has_present = 1, .has_error = 1, .has_locate = 1},
+			{ .name = "ssd4", .ec_index = 1, .has_present = 1, .has_error = 1, .has_locate = 1},
+			{ .name = "ssd5", .ec_index = 2, .has_present = 1, .has_error = 1, .has_locate = 1},
+			{ .name = "ssd6", .ec_index = 3, .has_present = 1, .has_error = 1, .has_locate = 1},
+			{ NULL }
+		}
+	},
+	{
+		"QGD-1600P/ADRA-1010", "Q01Y0", "Q0230",
+		{
+			.pwr_recovery   = 1,
+			.eup_mode       = 1,
+			.led_status     = 1,
+			.enc_serial_mb  = 1,
+			.vpd_bp_table   = 1,
+		},
+		.fans = (u8[]){ 1, 7, 0},
+		.slots = (struct qnap8528_slot_config[]){
+			{ .name = "hdd1", .ec_index = 1, .has_present = 1, .has_active = 1, .has_error = 1, .has_locate = 1},
+			{ .name = "hdd2", .ec_index = 2, .has_present = 1, .has_active = 1, .has_error = 1, .has_locate = 1},
+			{ NULL }
+		}
+	},
+	{
+		"QGD-1600", "Q01Y2", "Q0230",
+		{
+			.pwr_recovery   = 1,
+			.eup_mode       = 1,
+			.led_status     = 1,
+			.enc_serial_mb  = 1,
+			.vpd_bp_table   = 1,
+		},
+		.fans = (u8[]){ 1, 7, 0},
+		.slots = (struct qnap8528_slot_config[]){
+			{ .name = "hdd1", .ec_index = 1, .has_present = 1, .has_active = 1, .has_error = 1, .has_locate = 1},
+			{ .name = "hdd2", .ec_index = 2, .has_present = 1, .has_active = 1, .has_error = 1, .has_locate = 1},
+			{ NULL }
+		}
+	},
+	{
+		"QGD-1600", "Q01Y3", "Q0230",
+		{
+			.pwr_recovery   = 1,
+			.eup_mode       = 1,
+			.led_status     = 1,
+			.enc_serial_mb  = 1,
+			.vpd_bp_table   = 1,
+		},
+		.fans = (u8[]){ 1, 2, 7, 0},
+		.slots = (struct qnap8528_slot_config[]){
+			{ .name = "hdd1", .ec_index = 1, .has_present = 1, .has_active = 1, .has_error = 1, .has_locate = 1},
+			{ .name = "hdd2", .ec_index = 2, .has_present = 1, .has_active = 1, .has_error = 1, .has_locate = 1},
+			{ NULL }
+		}
+	},
+	{
+		"QGD-1602P/ADRA-3010P", "Q03O0", "Q05A0",
+		{
+			.pwr_recovery   = 1,
+			.eup_mode       = 1,
+			.led_status     = 1,
+			.enc_serial_mb  = 1,
+			.vpd_bp_table   = 1,
+		},
+		.fans = (u8[]){ 1, 2, 3, 5, 0},
+		.slots = (struct qnap8528_slot_config[]){
+			{ .name = "hdd1", .ec_index = 1, .has_present = 1, .has_active = 1, .has_error = 1, .has_locate = 1},
+			{ .name = "hdd2", .ec_index = 2, .has_present = 1, .has_active = 1, .has_error = 1, .has_locate = 1},
+			{ NULL }
+		}
+	},
+	{
+		"QGD-1602P/ADRA-3010P", "Q03O1", "Q05A0",
+		{
+			.pwr_recovery   = 1,
+			.eup_mode       = 1,
+			.led_status     = 1,
+			.enc_serial_mb  = 1,
+			.vpd_bp_table   = 1,
+		},
+		.fans = (u8[]){ 1, 2, 3, 4, 5, 0},
+		.slots = (struct qnap8528_slot_config[]){
+			{ .name = "hdd1", .ec_index = 1, .has_present = 1, .has_active = 1, .has_error = 1, .has_locate = 1},
+			{ .name = "hdd2", .ec_index = 2, .has_present = 1, .has_active = 1, .has_error = 1, .has_locate = 1},
+			{ NULL }
+		}
+	},
+	{
+		"QGD-1602", "Q03O6", "Q05A0",
+		{
+			.pwr_recovery   = 1,
+			.eup_mode       = 1,
+			.led_status     = 1,
+			.enc_serial_mb  = 1,
+			.vpd_bp_table   = 1,
+		},
+		.fans = (u8[]){ 1, 2, 3, 5, 0},
+		.slots = (struct qnap8528_slot_config[]){
+			{ .name = "hdd1", .ec_index = 1, .has_present = 1, .has_active = 1, .has_error = 1, .has_locate = 1},
+			{ .name = "hdd2", .ec_index = 2, .has_present = 1, .has_active = 1, .has_error = 1, .has_locate = 1},
+			{ NULL }
+		}
+	},
+	{
+		"QGD-1602", "Q03O7", "Q05A0",
+		{
+			.pwr_recovery   = 1,
+			.eup_mode       = 1,
+			.led_status     = 1,
+			.enc_serial_mb  = 1,
+			.vpd_bp_table   = 1,
+		},
+		.fans = (u8[]){ 1, 2, 3, 4, 5, 0},
+		.slots = (struct qnap8528_slot_config[]){
+			{ .name = "hdd1", .ec_index = 1, .has_present = 1, .has_active = 1, .has_error = 1, .has_locate = 1},
+			{ .name = "hdd2", .ec_index = 2, .has_present = 1, .has_active = 1, .has_error = 1, .has_locate = 1},
+			{ NULL }
+		}
+	},
+	{
+		"QGD-1602", "Q03O8", "Q05A0",
+		{
+			.pwr_recovery   = 1,
+			.eup_mode       = 1,
+			.led_status     = 1,
+			.enc_serial_mb  = 1,
+			.vpd_bp_table   = 1,
+		},
+		.fans = (u8[]){ 1, 2, 3, 4, 5, 0},
+		.slots = (struct qnap8528_slot_config[]){
+			{ .name = "hdd1", .ec_index = 1, .has_present = 1, .has_active = 1, .has_error = 1, .has_locate = 1},
+			{ .name = "hdd2", .ec_index = 2, .has_present = 1, .has_active = 1, .has_error = 1, .has_locate = 1},
+			{ NULL }
+		}
+	},
+	{
+		"NDR-3010-18R", "Q03O3", "Q05A0",
+		{
+			.pwr_recovery   = 1,
+			.eup_mode       = 1,
+			.led_status     = 1,
+			.enc_serial_mb  = 1,
+			.vpd_bp_table   = 1,
+		},
+		.fans = (u8[]){ 1, 2, 3, 5, 0},
+		.slots = (struct qnap8528_slot_config[]){
+			{ .name = "hdd1", .ec_index = 1, .has_present = 1, .has_active = 1, .has_error = 1, .has_locate = 1},
+			{ .name = "hdd2", .ec_index = 2, .has_present = 1, .has_active = 1, .has_error = 1, .has_locate = 1},
+			{ NULL }
+		}
+	},
+	{
+		"NDR-3020-18R", "Q03O4", "Q05A0",
+		{
+			.pwr_recovery   = 1,
+			.eup_mode       = 1,
+			.led_status     = 1,
+			.enc_serial_mb  = 1,
+			.vpd_bp_table   = 1,
+		},
+		.fans = (u8[]){ 1, 2, 3, 4, 5, 0},
+		.slots = (struct qnap8528_slot_config[]){
+			{ .name = "hdd1", .ec_index = 1, .has_present = 1, .has_active = 1, .has_error = 1, .has_locate = 1},
+			{ .name = "hdd2", .ec_index = 2, .has_present = 1, .has_active = 1, .has_error = 1, .has_locate = 1},
+			{ NULL }
+		}
+	},
 
 	/* Here add models without BP code */
+	{
+		"QuCPE-3010", "B509", "", /* Matches MB codes B509 and B5091 */
+		{
+			.pwr_recovery   = 1,
+			.eup_mode       = 1,
+			.led_status     = 1,
+			.led_ident      = 1,
+			.enc_serial_mb  = 1,
+			.psu_status     = 1,
+		},
+		.fans = (u8[]){ 1, 7, 8, 9, 0},
+		.slots = (struct qnap8528_slot_config[]){
+			{ .name = "hdd1", .ec_index = 1, .has_present = 1, .has_error = 1, .has_locate = 1},
+			{ .name = "hdd2", .ec_index = 2, .has_present = 1, .has_error = 1, .has_locate = 1},
+			{ NULL }
+		}
+	},
+	{
+		"QuCPE-3020-ARS", "B515", "",
+		{
+			.pwr_recovery   = 1,
+			.eup_mode       = 1,
+			.led_status     = 1,
+			.led_ident      = 1,
+			.enc_serial_mb  = 1,
+			.psu_status     = 1,
+		},
+		.fans = (u8[]){ 1, 7, 8, 9, 0},
+		.slots = (struct qnap8528_slot_config[]){
+			{ .name = "hdd1", .ec_index = 1, .has_present = 1, .has_error = 1, .has_locate = 1},
+			{ .name = "hdd2", .ec_index = 2, .has_present = 1, .has_error = 1, .has_locate = 1},
+			{ NULL }
+		}
+	},
+	{
+		/*
+	 	* Must stay before the QuCPE-5010 (B508)! the first match is used and B508
+	 	* also matches a B5081 board.
+	 	*/
+		"QuCPE-5010A", "B5081", "",
+		{
+			.pwr_recovery   = 1,
+			.eup_mode       = 1,
+			.led_status     = 1,
+			.led_ident      = 1,
+			.enc_serial_mb  = 1,
+			.psu_status     = 1,
+		},
+		.fans = (u8[]){ 1, 7, 8, 9, 0},
+		.slots = (struct qnap8528_slot_config[]){
+			{ .name = "hdd1", .ec_index = 1, .has_present = 1, .has_error = 1, .has_locate = 1},
+			{ .name = "hdd2", .ec_index = 2, .has_present = 1, .has_error = 1, .has_locate = 1},
+			{ NULL }
+		}
+	},
+	{
+		"QuCPE-5010", "B508", "", /* Must stay after the QuCPE-5010A (B5081) */
+		{
+			.pwr_recovery   = 1,
+			.eup_mode       = 1,
+			.led_status     = 1,
+			.led_ident      = 1,
+			.enc_serial_mb  = 1,
+			.psu_status     = 1,
+		},
+		.fans = (u8[]){ 1, 7, 8, 9, 0},
+		.slots = (struct qnap8528_slot_config[]){
+			{ .name = "hdd1", .ec_index = 1, .has_present = 1, .has_error = 1, .has_locate = 1},
+			{ .name = "hdd2", .ec_index = 2, .has_present = 1, .has_error = 1, .has_locate = 1},
+			{ NULL }
+		}
+	},
+	/* Matches MB codes B547, B5470, B5471 and B5472 */
+	{
+		"QuCPE-7010/7012", "B547", "",
+		{
+			.pwr_recovery   = 1,
+			.eup_mode       = 1,
+			.led_status     = 1,
+			.led_ident      = 1,
+			.enc_serial_mb  = 1,
+			.psu_status     = 1,
+		},
+		.fans = (u8[]){ 1, 7, 8, 9, 0},
+		.slots = (struct qnap8528_slot_config[]){
+			{ .name = "ssd1", .ec_index = 1, .has_present = 1, .has_error = 1, .has_locate = 1},
+			{ .name = "ssd2", .ec_index = 2, .has_present = 1, .has_error = 1, .has_locate = 1},
+			{ NULL }
+		}
+	},
+	{
+		"QuCPE-3030", "B5420", "",
+		{
+			.pwr_recovery   = 1,
+			.eup_mode       = 1,
+			.led_status     = 1,
+			.led_ident      = 1,
+			.enc_serial_mb  = 1,
+			.psu_status     = 1,
+		},
+		.slots = (struct qnap8528_slot_config[]){
+			{ .name = "hdd1", .ec_index = 1, .has_present = 1, .has_error = 1, .has_locate = 1},
+			{ .name = "hdd2", .ec_index = 2, .has_present = 1, .has_error = 1, .has_locate = 1},
+			{ NULL }
+		}
+	},
+	{
+		"QuCPE-3030", "B5421", "",
+		{
+			.pwr_recovery   = 1,
+			.eup_mode       = 1,
+			.led_status     = 1,
+			.led_ident      = 1,
+			.enc_serial_mb  = 1,
+			.psu_status     = 1,
+		},
+		.slots = (struct qnap8528_slot_config[]){
+			{ .name = "hdd1", .ec_index = 1, .has_present = 1, .has_error = 1, .has_locate = 1},
+			{ .name = "hdd2", .ec_index = 2, .has_present = 1, .has_error = 1, .has_locate = 1},
+			{ NULL }
+		}
+	},
+	{
+		"QuCPE-3032", "Q08U1", "",
+		{
+			.pwr_recovery   = 1,
+			.eup_mode       = 1,
+			.led_status     = 1,
+			.led_ident      = 1,
+			.enc_serial_mb  = 1,
+		},
+		.fans = (u8[]){ 1, 2, 0},
+		.slots = (struct qnap8528_slot_config[]){
+			/* Both M.2 slots share this LED */
+			{ .name = "m2ssd1", .ec_index = 1, .has_present = 1, .has_active = 1},
+			{ NULL }
+		}
+	},
+	{
+		"QuCPE-3034", "Q08U0", "",
+		{
+			.pwr_recovery   = 1,
+			.eup_mode       = 1,
+			.led_status     = 1,
+			.led_ident      = 1,
+			.enc_serial_mb  = 1,
+		},
+		.fans = (u8[]){ 1, 2, 0},
+		.slots = (struct qnap8528_slot_config[]){
+			/* Both M.2 slots share this LED */
+			{ .name = "m2ssd1", .ec_index = 1, .has_present = 1, .has_active = 1},
+			{ NULL }
+		}
+	},
+	{
+		"QuCPE-7030A", "Q0721", "",
+		{
+			.pwr_recovery   = 1,
+			.eup_mode       = 1,
+			.led_status     = 1,
+			.enc_serial_mb  = 1,
+			.psu_status     = 1,
+		},
+		.fans = (u8[]){ 1, 7, 8, 9, 21, 0},
+		.slots = (struct qnap8528_slot_config[]){
+			{ .name = "ssd1", .ec_index = 1, .has_present = 1, .has_active = 1},
+			{ .name = "ssd2", .ec_index = 2, .has_present = 1, .has_active = 1},
+			{ .name = "m2ssd2", .ec_index = 3, .has_present = 1, .has_active = 1},
+			{ NULL }
+		}
+	},
+	{
+		"QuCPE-7030A", "Q0722", "",
+		{
+			.pwr_recovery   = 1,
+			.eup_mode       = 1,
+			.led_status     = 1,
+			.enc_serial_mb  = 1,
+			.psu_status     = 1,
+		},
+		.fans = (u8[]){ 1, 7, 8, 9, 21, 0},
+		.slots = (struct qnap8528_slot_config[]){
+			{ .name = "ssd1", .ec_index = 1, .has_present = 1, .has_active = 1},
+			{ .name = "ssd2", .ec_index = 2, .has_present = 1, .has_active = 1},
+			{ .name = "m2ssd2", .ec_index = 3, .has_present = 1, .has_active = 1},
+			{ NULL }
+		}
+	},
+	{
+		"QuCPE-7030", "Q0720", "",
+		{
+			.pwr_recovery   = 1,
+			.eup_mode       = 1,
+			.led_status     = 1,
+			.led_status_red_only = 1,
+			.enc_serial_mb  = 1,
+			.psu_status     = 1,
+		},
+		.fans = (u8[]){ 1, 2, 3, 21, 0},
+		.slots = (struct qnap8528_slot_config[]){
+			{ .name = "hdd1", .ec_index = 1, .has_present = 1, .has_active = 1},
+			{ .name = "hdd2", .ec_index = 2, .has_present = 1, .has_active = 1},
+			{ NULL }
+		}
+	},
+	{
+		"QuCPE-9010", "B5810", "",
+		{
+			.pwr_recovery   = 1,
+			.led_status     = 1,
+			.enc_serial_mb  = 1,
+			.psu_status     = 1,
+		},
+		.fans = (u8[]){ 1, 2, 3, 4, 5, 7, 8, 0},
+		.slots = (struct qnap8528_slot_config[]){
+			{ .name = "u2ssd1", .ec_index = 1, .has_present = 1, .has_error = 1, .has_locate = 1},
+			{ .name = "u2ssd2", .ec_index = 2, .has_present = 1, .has_error = 1, .has_locate = 1},
+			{ .name = "u2ssd3", .ec_index = 3, .has_present = 1, .has_error = 1, .has_locate = 1},
+			{ .name = "u2ssd4", .ec_index = 4, .has_present = 1, .has_error = 1, .has_locate = 1},
+			{ NULL }
+		}
+	},
+	/* Has a backplane, but the original config does not give its BP code */
+	{
+		"ADRA-3100", "Q0990", "",
+		{
+			.pwr_recovery   = 1,
+			.eup_mode       = 1,
+			.led_status     = 1,
+			.enc_serial_mb  = 1,
+			.vpd_bp_table   = 1,
+		},
+		.fans = (u8[]){ 1, 2, 3, 4, 7, 0},
+		.slots = (struct qnap8528_slot_config[]){
+			{ .name = "hdd1", .ec_index = 1, .has_present = 1, .has_active = 1, .has_error = 1, .has_locate = 1},
+			{ .name = "hdd2", .ec_index = 2, .has_present = 1, .has_active = 1, .has_error = 1, .has_locate = 1},
+			{ NULL }
+		}
+	},
+	{
+		"TS-451DeU", "Q05C0", "",
+		{
+			.pwr_recovery   = 1,
+			.led_brightness = 1,
+			.led_status     = 1,
+			.led_jbod       = 1,
+			.enc_serial_mb  = 1,
+		},
+		.fans = (u8[]){ 1, 2, 3, 0},
+		.slots = (struct qnap8528_slot_config[]){
+			{ .name = "hdd1", .ec_index = 1, .has_present = 1, .has_active = 1, .has_error = 1, .has_locate = 1},
+			{ .name = "hdd2", .ec_index = 2, .has_present = 1, .has_active = 1, .has_error = 1, .has_locate = 1},
+			{ .name = "hdd3", .ec_index = 3, .has_present = 1, .has_active = 1, .has_error = 1, .has_locate = 1},
+			{ .name = "hdd4", .ec_index = 4, .has_present = 1, .has_active = 1, .has_error = 1, .has_locate = 1},
+			{ NULL }
+		}
+	},
 	{
 		"TS-453Bmini", "QY600", "",
 		{

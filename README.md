@@ -55,7 +55,7 @@ Before installing, please check the *Supported Models* table and see that your d
 **Disclaimer:** This kernel module is provided as-is, without any warranty of functionality or fitness for a specific purpose. The developers of this kernel module accept no liability for any damage, data loss, or system instability resulting from its use, Use at your own risk .
 ### Install instructions using DKMS
 
-> **_⚠️ TR-464/TR-464xx/TS-253D/Qu-X05 Users:_**  It seems the device uses an ENE EC which does not return the correct chip ID, `skip_hw_check` needs to be set to true (`insmod qnap8528.ko skip_hw_check=true`), also, add this at the end of `ExecStart` in the service unit file.
+> **_⚠️ TR-464/TR-464xx/TS-253D/Qu-X05/QuCPE-7010 Users:_**  It seems the device uses an ENE EC which does not return the correct chip ID, `skip_hw_check` needs to be set to true (`insmod qnap8528.ko skip_hw_check=true`), also, add this at the end of `ExecStart` in the service unit file.
 
 1. Download the latest release of the module from the [releases page](https://github.com/0xGiddi/tsx73a-ec/releases/latest) or clone the repository locally using `git clone https://github.com/0xgiddi/qnap8528.git`
 2. Extract the zip/tarball using `unzip <file>`, `tar xzf <file>`
@@ -163,7 +163,7 @@ The pseudo-LED `panel_brightneess` which controls the brightness of all the LEDs
 Set to `100` by default, this is how often (in milliseconds) the EC is polled for button presses while the input device is open. Valid values are 20 to 2000. The buttons have no interrupt, so a press shorter than this interval can be missed. A higher interval lowers EC traffic a lower interval puts more stress on the EC (i.e. other actions such as temp or fan reading may be delayed). Only effetive when the input device is open, while the device is closed, EC buttons are not polled.
 
 ### Model Name
-The name of the model config that was matched can be read from `/sys/devices/platform/qnap8528/model_name`.
+The name of the model config that was matched can be read from `/sys/devices/platform/qnap8528/model_name`. A few boards are shared by several models, in that case the name lists all of them (e.g. `QuCPE-7010/7012`).
 
 ### Vital Product Data (VPD) Entries
 The VPD entries provide information about the device, known VPD entries can be read under `/sys/devices/platform/qnap8528/vpd`, the  following VPD entries are supported:
@@ -246,7 +246,9 @@ Note 1: I'm not sure if this is the actual CPU temperatures on system what DO NO
 
 Fans inputs are registered according to device config and report their speed in RPM (under `/sys/class/hwmon/hwmonX/fanY_input`), fan control is done via PWM channels (under `/sys/class/hwmon/hwmonX/pwmX`),
 
-Each fan also has a `fanY_fault` attribute, which reads `1` when the EC reports the fan as failed (unplugged or stalled) and `0` otherwise. This was tested on fans 1-8 (groups 1 and 2, see below). For fans 21-36 (groups 3 and 4, currently only the TS-2888X) the EC status registers read as "OK" even on models without those fans, so `fanY_fault` there is untested and may never report a fault. If you have such a device, please report whether it works.
+Each fan also has a `fanY_fault` attribute, which reads `1` when the EC reports the fan as failed (unplugged or stalled) and `0` otherwise. This was tested on fans 1-8 (groups 1 and 2, see below). For fans 21-36 (groups 3 and 4, currently only the TS-2888X, QuCPE-7030 and QuCPE-7030A) the EC status registers read as "OK" even on models without those fans, so `fanY_fault` there is untested and may never report a fault. If you have such a device, please report whether it works.
+
+**QuCPE-7030/QuCPE-7030A `fan21` speed:** The RPM of `fan21` can be off by up to 255 RPM from what QNAP's own software shows. For fans 21-36, QNAP's library in the QuCPE firmware (QNE) reads the high byte of the speed twice and never reads the low byte, which looks like a bug. This module reads both bytes, the same as QNAPs library in QTS does, and this behavior will not be changed.
 
 Each PWM channel also has a `pwmX_enable` attribute. It reads `1` while the host sets the duty through `pwmX`, and `2` while the EC controls the group in any of QNAP's EC modes (automatic, preset level or custom). Writing `1` selects host control, as any write to `pwmX` does. Writing `2` selects the EC's automatic mode; it does not restore an earlier preset or custom mode.
 
@@ -281,7 +283,7 @@ Following is a list of supported leds (without the `qnap8528::` prefix):
 |Panel Brightness|`panel_brightness`|`0`-`100` for Off, Max Brightness| Affects all LEDs
 
 ***Status LED Note***\
-The status LED is a special case where it can blink red and green in an alternating pattern, a special attribute `blink_bicolor` is created (if hardware blink was not disabled) which when written to with any value (except an empty string) will set the the *Status* LEDs into the green-red blinking pattern. To disable this, set the brightness of the LED to anything else. On models where the status LED is only red, writing `1` turns the LED off, `2` is red and `blink_bicolor` is not created.
+The status LED is a special case where it can blink red and green in an alternating pattern, a special attribute `blink_bicolor` is created (if hardware blink was not disabled) which when written to with any value (except an empty string) will set the the *Status* LEDs into the green-red blinking pattern. To disable this, set the brightness of the LED to anything else. On models where the status LED is only red (currently the QuCPE-7030), writing `1` turns the LED off, `2` is red and `blink_bicolor` is not created.
 
 **Why not use separate LED devices for each color?**\
 Since the LEDs are either ON or OFF and colors cannot be mixed, a design choice was made that each LED is represented by a single kernel LED device, this not just cuts down on the number of LED entries created in the `/sys/class/leds` directory (especially when having 2 LEDs per disk), but it also makes it easier to keep track of the states of two connected LEDs more manageable.
@@ -485,6 +487,34 @@ TS-1264U|Q08R0|Q08X0|12/12 | ⚠️ See *2
 |Qu605|SA1450|SB1360|4/8| ⚠️ See 2
 |Qu805 (TS-865C)|SA1450|SB1370|4/10| ⚠️ See *2, Requires `skip_hw_check`, ✅ Tested; thank you @LiboGuo
 |TS-551|SAJ30|SBK20|2/5| ⚠️ See *2, ✅ Tested; thank you @sunmy78-cloud
+|QuCPE-3010|B509|*N/A*|2/2 |
+|QuCPE-3020-ARS|B515|*N/A*|2/2 |
+|QuCPE-5010A|B5081|*N/A*|2/2 |
+|QuCPE-5010|B508|*N/A*|2/2 |
+|QuCPE-7010/7012|B547|*N/A*|2/2 |Requires `skip_hw_check`
+|QuCPE-3030|B5420|*N/A*|2/2 |Fans not configured, the original config sets the fan count to 0
+|QuCPE-3030|B5421|*N/A*|2/2 |Fans not configured, the original config sets the fan count to 0
+|QuCPE-3032|Q08U1|*N/A*|1/2 |⚠️ See *1, ⚠️ See *2
+|QuCPE-3034|Q08U0|*N/A*|1/2 |⚠️ See *1, ⚠️ See *2
+|QuCPE-7030A|Q0721|*N/A*|3/3 |⚠️ See *2
+|QuCPE-7030A|Q0722|*N/A*|3/3 |⚠️ See *2
+|QuCPE-7030|Q0720|*N/A*|2/2 |⚠️ See *2
+|QuCPE-9010|B5810|*N/A*|4/4 |
+|QGD-1600P/ADRA-1010|Q01Y0|Q0230|2/2 |
+|QGD-1600|Q01Y2|Q0230|2/2 |
+|QGD-1600|Q01Y3|Q0230|2/2 |
+|QGD-1602P/ADRA-3010P|Q03O0|Q05A0|2/4 |⚠️ See *1
+|QGD-1602P/ADRA-3010P|Q03O1|Q05A0|2/4 |⚠️ See *1
+|QGD-1602|Q03O6|Q05A0|2/4 |⚠️ See *1
+|QGD-1602|Q03O7|Q05A0|2/4 |⚠️ See *1
+|QGD-1602|Q03O8|Q05A0|2/4 |⚠️ See *1
+|NDR-3010-18R|Q03O3|Q05A0|2/2 |
+|NDR-3020-18R|Q03O4|Q05A0|2/2 |
+|ADRA-3100|Q0990|*Unknown*|2/3 |⚠️ See *1
+|TES-2285U|QX540|QZ080|6/21 |⚠️ See *1
+|TES-30A85U|QX541|QV970|6/29 |⚠️ See *1
+|TES-30A85U|QX541|QV971|6/29 |⚠️ See *1
+|TS-451DeU|Q05C0|*N/A*|4/4 |
 
 *1 Some or all disks LEDs are managed by other hardware (not the EC), if the model is missing 2 disks (e.g `8/10`), it's most likely the internal M.2/NVME ports that do not have an LED associated with them.\
 *2 Some or all of the disks do not have a present or error (green/red) LED.\
