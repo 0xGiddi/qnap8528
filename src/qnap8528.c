@@ -749,9 +749,9 @@ static int qnap8528_led_slot_set(struct led_classdev *cdev,	enum led_brightness 
 		sled->is_hw_blink = false;
 		break;
 	case 1:
-		/* Do we have a present LED? Good, otherwise treat as only error
-		 * If no present, we also dont care about activity since its needs present
-		 * to be ON
+		/* Do we have a present LED? Good, otherwise the red LED was
+		 * already turned OFF above, so there is nothing else to do. We also dont
+		 * care about activity since it needs present to be ON
 		 */
 		if (sled->slot_cfg->has_present) {
 			qnap8528_ec_write(EC_LED_DISK_PRESENT_ON_REG, sled->slot_cfg->ec_index);
@@ -759,9 +759,8 @@ static int qnap8528_led_slot_set(struct led_classdev *cdev,	enum led_brightness 
 			if (sled->is_hw_blink && sled->slot_cfg->has_active)
 				qnap8528_ec_write(EC_LED_DISK_ACTIVE_ON_REG, sled->slot_cfg->ec_index);
 
-			break;
 		}
-		__attribute__((__fallthrough__));
+		break;
 	case 2:
 		/* Turn on error LED and blink if state was blinking */
 		if (sled->slot_cfg->has_error)
@@ -1504,7 +1503,7 @@ qnap8528_init_ret:
 
 MODULE_AUTHOR("0xGiddi <qnap8528@giddi.net>");
 MODULE_DESCRIPTION("QNAP IT8528 EC driver");
-MODULE_VERSION("1.30");
+MODULE_VERSION("1.31");
 MODULE_LICENSE("GPL");
 
 module_init(qnap8528_init);
