@@ -1,0 +1,19 @@
+Source: qnap8528-dkms
+Section: kernel
+Priority: optional
+Maintainer: 0xGiddi <8606496+0xGiddi@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13), dh-sequence-dkms
+Standards-Version: 4.7.2
+Homepage: https://github.com/0xGiddi/qnap8528
+Rules-Requires-Root: no
+
+Package: qnap8528-dkms
+Architecture: all
+Depends: ${misc:Depends}
+Description: QNAP IT8528 embedded controller driver (DKMS)
+ Linux driver for the IT8528 embedded controller in QNAP NAS devices:
+ fan speeds and PWM, temperatures, front panel and disk LEDs, buttons
+ and EC settings.
+ .
+ DKMS builds the module for each installed kernel. It needs the
+ matching kernel headers.
