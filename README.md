@@ -255,7 +255,7 @@ An unimportant side-note: The EC controls fans in groups (multiple fans will be 
 |PWM Group | Fans Controlled
 |-|-
 Group 1|`fan1` - `fan6`
-Group 2|`fan7`, `fan8`
+Group 2|`fan7`, `fan10`
 Group 3|`fan21` - `fan26`
 Group 4|`fan31` - `fan36`
 

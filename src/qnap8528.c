@@ -962,7 +962,7 @@ static int qnap8528_fan_fault_get(unsigned int fan)
 	if (fan <= 5) {
 		reg = 0x242;
 		bit = fan;
-	} else if (fan <= 7) {
+	} else if (fan <= 9) {
 		reg = 0x244;
 		bit = fan - 6;
 	} else if (fan >= 0x14 && fan <= 0x19) {
@@ -994,6 +994,9 @@ static int qnap8528_fan_rpm_get(unsigned int fan)
 	} else if (fan == 6 || fan == 7) {
 		reg_a = (fan + 0x30a) * 2;
 		reg_b = ((fan - 6) * 2) + 0x621;
+	} else if (fan == 8 || fan == 9) {
+		reg_a = (fan + 0x31d) * 2;
+		reg_b = ((fan - 8) * 2) + 0x64b;
 	} else if (fan == 0x0a) {
 		reg_a = 0x65b;
 		reg_b = 0x65a;
@@ -1029,7 +1032,7 @@ static int qnap8528_fan_pwm_get(unsigned int fan)
 
 	if (fan <= 5)
 		reg = 0x22e;
-	else if (fan == 6 || fan == 7)
+	else if (fan >= 6 && fan <= 9)
 		reg = 0x24b;
 	else if (fan >= 0x14 && fan <= 0x19)
 		reg = 0x22f;
@@ -1060,7 +1063,7 @@ static int qnap8528_fan_pwm_set(unsigned int fan, u8 value)
 	if (fan <= 5) {
 		reg_a = 0x220;
 		reg_b = 0x22e;
-	} else if (fan == 6 || fan == 7) {
+	} else if (fan >= 6 && fan <= 9) {
 		reg_a = 0x223;
 		reg_b = 0x24b;
 	} else if (fan >= 0x14 && fan <= 0x19) {
@@ -1166,7 +1169,7 @@ static int qnap8528_fan_pwm_bank(int fan)
 {
 	if (fan >= 0 && fan <= 5)
 		return 0;
-	if (fan == 6 || fan == 7)
+	if (fan >= 6 && fan <= 9)
 		return 1;
 	if (fan >= 0x14 && fan <= 0x19)
 		return 2;
