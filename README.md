@@ -2,6 +2,7 @@
   - [Supported features](#supported-features)
 - [Installation Instructions](#installation-instructions)
   - [Install instructions using DKMS](#install-instructions-using-dkms)
+  - [Installing on OpenMediaVault](#installing-on-openmediavault)
   - [Installing on TrueNAS Scale](#installing-on-truenas-scale)
     - [Container-based build, loading and cooling](#container-based-build-loading-and-cooling)
     - [Compiling using Kylian's Docker container](#compiling-using-kylians-docker-container)
@@ -61,6 +62,10 @@ Before installing, please check the *Supported Models* table and see that your d
 3. Enter the project directory `qnap8528`
 4. Compile and install the module using with `make install`
 5. Ensure the module is installed using `dkms status`
+
+### Installing on OpenMediaVault
+[openmediavault-qnap](https://github.com/nader-eloshaiker/openmediavault-qnap) by [nader-eloshaiker](https://github.com/nader-eloshaiker) is an OpenMediaVault plugin built on qnap8528 and [qnap-qm2](https://github.com/0xGiddi/qnap-qm2). It installs both drivers as DKMS packages and adds fan, LED, button, LCD and EC settings to the OMV web interface. Install steps and tested models are on the [website](https://nader-eloshaiker.github.io/openmediavault-qnap/).
+> Note: The plugin, repository and website linked above in this section are not controlled by me and should be verified independently.
 
 ### Installing on TrueNAS Scale 
 
