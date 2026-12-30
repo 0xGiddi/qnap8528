@@ -81,6 +81,17 @@
  *         Log the chip ID when the IT8528 check fails
  *         Config fixes: identify LED, enclosure serial and VPD table flags,
  *           removed unreachable duplicate entries
+*  v1.31: Added QuCPE-3010, QuCPE-3020-ARS, QuCPE-3030, QuCPE-3032, QuCPE-3034,
+ *           QuCPE-5010, QuCPE-5010A, QuCPE-7010/7012, QuCPE-7030, QuCPE-7030A,
+ *           QuCPE-9010, QGD-1600, QGD-1600P/ADRA-1010, QGD-1602,
+ *           QGD-1602P/ADRA-3010P, ADRA-3100, NDR-3010-18R, NDR-3020-18R,
+ *           TES-2285U, TES-30A85U, TS-451DeU
+ *         Added model_name sysfs attribute
+ *         Added support for fans 9 and 10
+ *         Added support for status LEDs that are only red
+ *         Changed EC status waits to read_poll_timeout, EC access is faster (by leojrfs)
+ *         Changed model names to match the letter case QNAP uses
+ *         Writing 1 to a slot LED without a green LED no longer lights the red LED
  */
 
 #include <linux/delay.h>

@@ -257,7 +257,7 @@ An unimportant side-note: The EC controls fans in groups (multiple fans will be 
 |PWM Group | Fans Controlled
 |-|-
 Group 1|`fan1` - `fan6`
-Group 2|`fan7`, `fan10`
+Group 2|`fan7` - `fan10`
 Group 3|`fan21` - `fan26`
 Group 4|`fan31` - `fan36`
 
@@ -305,7 +305,7 @@ Apart from that, there are a few other notes about disk slot LEDs for various de
 Some of the LEDs for disk slots are controlled by other hardware, and if so they are not exposed my this module (e.g. the *TES-1885U* only has EC LED control for 6/18 of the disks, the remaining 12 are controlled by another device). Or, the slot LEDs may simply not exist such as for some internal M.2 drives (e.g. *TS-855EU* which as 2 internal M.2 disks). Please check the *Disk LEDs* column in the supported models table to check how many disk LEDs are available.
 
 **Some devices do not have bi-color LEDs**\
-Some devices, such as the *TS-873AEU* do not have a green LEDs for the disks (that are controlled by the EC) only a red LEDs. In such a case (and vice-versa, if no red LED exists, only green), the brightness value written to the disk slot LED would turn on/blink the LED that does exist, so if no green LED exists but the value `1` is written (and not `2`), the red LED will illuminate instead.
+Some devices, such as the *TS-873AEU* do not have a green LEDs for the disks (that are controlled by the EC) only a red LEDs. In such a case (and vice-versa, if no red LED exists, only green), writing the value of the color that does not exist only turns the other color off, so if no green LED exists, writing 1 turns the red LED off and lights nothing, use 2 to turn on the red LED.
 
 **Disk slot drive activity blinking**\
 Some devices (such as the *TS-473A*) blink the green disk slot LED to indicate the disk is being accessed, however, due to the architecture of the backplane, this "works out-of-the-box" behavior only works for some of the disk drives (on my NAS, disks 1 and 2, and disks 3 and 4 stay static green), unfortunately there is no known way (to me, currently) to disable this blinking if it's unwanted, the blinking will happen no matter the value set to activity blink register in the EC. However, the activity blinking is effected by turning the green LED off completely.
