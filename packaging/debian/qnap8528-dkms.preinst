@@ -3,6 +3,9 @@ set -e
 
 # The README installs with "dkms install .", which registers the module
 # outside dpkg. Drop such registrations so this package owns the module.
+# The source folder is moved to /var/backups, not deleted, so local
+# changes (dkms.conf, model configs) are kept.
+backup=/var/backups/qnap8528
 if [ "$1" = install ] || [ "$1" = upgrade ]; then
     if command -v dkms >/dev/null 2>&1; then
         for dir in /usr/src/qnap8528-*; do
@@ -12,7 +15,10 @@ if [ "$1" = install ] || [ "$1" = upgrade ]; then
             [ -n "$(dkms status -m qnap8528 -v "$version")" ] || continue
             echo "Removing hand-installed qnap8528 $version from DKMS"
             dkms remove -m qnap8528 -v "$version" --all || true
-            rm -rf "$dir"
+            mkdir -p "$backup"
+            dest="$backup/qnap8528-$version.$(date +%Y%m%d%H%M%S)"
+            mv "$dir" "$dest"
+            echo "Moved its source folder to $dest"
         done
     fi
 fi

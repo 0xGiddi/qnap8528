@@ -85,7 +85,9 @@ jobs:
           name: deb
           path: dist
 
-      # Uses the release if it already exists, or creates one for the tag.
+      # Uses the release if it already exists (published or draft).
+      # Otherwise it creates a draft with generated notes, so the notes
+      # can be edited before the release is published by hand.
       - name: Upload
         env:
           GH_TOKEN: ${{ github.token }}
@@ -93,5 +95,5 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           gh release view "$TAG" >/dev/null 2>&1 ||
-            gh release create "$TAG" --verify-tag --title "$TAG" --generate-notes
+            gh release create "$TAG" --draft --verify-tag --title "$TAG" --generate-notes
           gh release upload "$TAG" dist/*.deb --clobber
