@@ -1,0 +1,56 @@
+# release-please builds the version and the notes from commit messages, so
+# they must be conventional commits: <type>[(scope)][!]: <words>.
+# feat and fix go in the release notes; the other types are hidden.
+#
+# - A pull request is checked by its title. Squash-merge pull requests, so
+#   the title becomes the commit message on master.
+# - A push to master is checked by the first line of each new commit.
+#   Merge commits are skipped.
+name: Conventional commits
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  pr-title:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Title is a conventional commit
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          types='feat|fix|perf|revert|docs|test|build|ci|refactor|style|chore'
+          if ! printf '%s' "$TITLE" | grep -Eq "^($types)(\([a-z0-9._-]+\))?!?: [^ ].*"; then
+            echo "::error::Title \"$TITLE\" is not a conventional commit: <type>[(scope)][!]: <words>, with a type of $types."
+            exit 1
+          fi
+
+  commit-messages:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Commit messages are conventional commits
+        env:
+          COMMITS: ${{ toJSON(github.event.commits) }}
+        run: |
+          types='feat|fix|perf|revert|docs|test|build|ci|refactor|style|chore'
+          printf '%s' "$COMMITS" |
+            jq -r '.[] | [.id[0:7], (.message | split("\n")[0])] | @tsv' > commits.tsv
+          bad=0
+          while IFS=$(printf '\t') read -r sha subject; do
+            case "$subject" in "Merge "*) continue ;; esac
+            if ! printf '%s' "$subject" | grep -Eq "^($types)(\([a-z0-9._-]+\))?!?: [^ ].*"; then
+              echo "::error::$sha \"$subject\" is not a conventional commit, so release-please skips it."
+              bad=1
+            fi
+          done < commits.tsv
+          exit "$bad"

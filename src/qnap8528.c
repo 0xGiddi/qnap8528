@@ -1549,7 +1549,9 @@ qnap8528_init_ret:
 
 MODULE_AUTHOR("0xGiddi <qnap8528@giddi.net>");
 MODULE_DESCRIPTION("QNAP IT8528 EC driver");
-MODULE_VERSION("1.31");
+/* x-release-please-start-version */
+MODULE_VERSION("1.31.0");
+/* x-release-please-end */
 MODULE_LICENSE("GPL");
 
 module_init(qnap8528_init);

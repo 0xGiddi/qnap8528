@@ -533,6 +533,11 @@ TS-1264U|Q08R0|Q08X0|12/12 | ⚠️ See *2
 *4 Device serial number can be either located in MB VPD or network card. \
 *5 This model has 4 different configuration options (4/6 disks, 1/2 fans, partial disk blinking, CPU temp reported by EC or DTS and serial number reported from NET and VPD) due to them all having the same hardware IDs, the config in qnap8528 module supports 6 disks, 2 fans and no blinking of disk LEDs. Note that of hardware that does not have support for the 2 extra M.2 and only have a single fan there will be pseudo LEDs and a fan created. 
 
+## Contributing and releases
+Commit messages and pull request titles use [conventional commits](https://www.conventionalcommits.org/): `<type>[(scope)]: <words>`, for example `feat: add TS-451DeU config` or `fix(leds): keep LED state when a trigger is attached`. `feat` and `fix` go in the release notes, and `docs`, `ci`, `chore` and the other types stay out of them. A CI check tests each pull request title and each commit pushed to master. Pull requests are squash-merged, so the title becomes the commit message.
+
+Releases are made with [release-please](https://github.com/googleapis/release-please). It keeps a `chore: release <version>` pull request open that sets the version in `dkms.conf` and `MODULE_VERSION` and writes the notes in `CHANGELOG.md`. Merging it tags `v<version>` and creates a draft release, the Package workflow attaches the `.deb`, and the draft is published by hand.
+
 ## Question and Answers
 
 **Q.** **I have a device that has not been tested yet, how can I be sure that everything is working properly?**\
