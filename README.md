@@ -2,6 +2,7 @@
   - [Supported features](#supported-features)
 - [Installation Instructions](#installation-instructions)
   - [Install instructions using DKMS](#install-instructions-using-dkms)
+  - [Installing the Debian / Ubuntu package](#installing-the-debian--ubuntu-package)
   - [Installing on OpenMediaVault](#installing-on-openmediavault)
   - [Installing on TrueNAS Scale](#installing-on-truenas-scale)
     - [Container-based build, loading and cooling](#container-based-build-loading-and-cooling)
