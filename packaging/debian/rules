@@ -1,0 +1,16 @@
+#!/usr/bin/make -f
+
+# The version comes from dkms.conf, so a release only changes that file.
+VERSION := $(shell sed -n 's/^PACKAGE_VERSION=//p' dkms.conf)
+
+%:
+	dh $@
+
+override_dh_install:
+	dh_install src usr/src/qnap8528-$(VERSION)/
+
+override_dh_dkms:
+	dh_dkms -V $(VERSION)
+
+# DKMS builds the module on the target; nothing to build here.
+override_dh_auto_clean override_dh_auto_build override_dh_auto_test override_dh_auto_install:

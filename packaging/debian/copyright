@@ -1,0 +1,20 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: qnap8528
+Source: https://github.com/0xGiddi/qnap8528
+
+Files: *
+Copyright: 0xGiddi
+License: GPL-2.0-or-later
+
+Files: packaging/debian/*
+Copyright: 2026 Nader Eloshaiker
+License: GPL-2.0-or-later
+
+License: GPL-2.0-or-later
+ This program is free software; you can redistribute it and/or modify
+ it under the terms of the GNU General Public License as published by
+ the Free Software Foundation; either version 2 of the License, or
+ (at your option) any later version.
+ .
+ On Debian systems, the complete text of the GNU General Public License
+ version 2 can be found in "/usr/share/common-licenses/GPL-2".
