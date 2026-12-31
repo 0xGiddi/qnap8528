@@ -1,0 +1,52 @@
+# Release pull requests. On every push to master, release-please reads the
+# conventional commit messages since the last release and keeps one pull
+# request, "chore: release <version>", up to date: the version in
+# dkms.conf, MODULE_VERSION and .release-please-manifest.json, and the
+# notes in CHANGELOG.md. Edit the notes on that pull request if needed.
+#
+# Merging it makes release-please create the tag v<version> and a draft
+# GitHub release with the same notes. The tag runs package.yml, which
+# builds and tests the .deb and attaches it to the draft. Publish the
+# draft by hand when it looks right.
+#
+# It needs the secret RELEASE_PLEASE_TOKEN: a fine-grained personal access
+# token for this repository with Contents and Pull requests set to read and
+# write. The workflow token is not enough: a pull request it opens runs no
+# checks, and a tag it pushes does not start package.yml. Without the
+# secret, this workflow does nothing.
+name: Release Please
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-please
+  cancel-in-progress: false
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Token
+        id: token
+        env:
+          TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN }}
+        run: |
+          if [ -n "$TOKEN" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::RELEASE_PLEASE_TOKEN is not set, so there is no release pull request."
+          fi
+
+      - uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
+        if: steps.token.outputs.present == 'true'
+        with:
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
